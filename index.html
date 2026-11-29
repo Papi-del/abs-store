@@ -571,5 +571,127 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 </script>
 
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const messages = document.getElementById("absChatMessages");
+  const input = document.getElementById("absChatInput");
+  const send = document.getElementById("absChatSend");
+
+  let language = localStorage.getItem("absChatLanguage") || "fr";
+
+  function addMessage(text, type) {
+    const message = document.createElement("div");
+    message.className = "abs-message " + type;
+    message.textContent = text;
+    messages.appendChild(message);
+    messages.scrollTop = messages.scrollHeight;
+  }
+
+  function reply(text) {
+    addMessage(text, "abs-bot");
+  }
+
+  function getProducts() {
+    return typeof window.absGetProducts === "function"
+      ? window.absGetProducts()
+      : [];
+  }
+
+  function answer(question) {
+    const q = question.toLowerCase();
+
+    const french = language === "fr";
+
+    if (/^(hi|hello|hey|bonjour|salut|bonsoir)/i.test(q)) {
+      return french
+        ? "Bonjour ! Bienvenue chez ABS Boutique. Comment puis-je vous aider ?"
+        : "Hello! Welcome to ABS Boutique. How can I help you?";
+    }
+
+    if (/product|produit|catalogue|catalog|boutique|shop/i.test(q)) {
+      const products = getProducts();
+
+      if (!products.length) {
+        return french
+          ? "Notre catalogue est momentanément indisponible. Contactez notre équipe ABS."
+          : "Our catalogue is temporarily unavailable. Please contact ABS support.";
+      }
+
+      return (french ? "Voici nos produits disponibles :\n" : "Here are our available products:\n") +
+        products.map(p =>
+          `${p.name} - ${Number(p.price).toLocaleString("fr-FR")} FCFA (${p.cat})`
+        ).join("\n");
+    }
+
+    if (/price|prix|cost|combien|coût/i.test(q)) {
+      const products = getProducts();
+      const found = products.filter(p =>
+        q.includes(String(p.name).toLowerCase())
+      );
+
+      if (found.length) {
+        return found.map(p =>
+          `${p.name}: ${Number(p.price).toLocaleString("fr-FR")} FCFA`
+        ).join("\n");
+      }
+
+      return french
+        ? "Quel produit souhaitez-vous connaître le prix ? Donnez-moi son nom."
+        : "Which product would you like the price for? Please give me its name.";
+    }
+
+    if (/delivery|livraison|deliver/i.test(q)) {
+      return french
+        ? "La livraison à Niamey coûte actuellement 1 000 FCFA. Pour les autres villes, les frais sont confirmés selon la destination."
+        : "Delivery in Niamey currently costs 1,000 FCFA. For other cities, delivery fees are confirmed according to the destination.";
+    }
+
+    if (/payment|paiement|pay|payer/i.test(q)) {
+      return french
+        ? "ABS propose actuellement le paiement à la livraison et le paiement mobile. Les modalités sont confirmées lors de la commande."
+        : "ABS currently offers payment on delivery and mobile payment. Details are confirmed during ordering.";
+    }
+
+    if (/order|commande|commander|buy|acheter/i.test(q)) {
+      return french
+        ? "Pour commander, ajoutez vos produits au panier, remplissez le formulaire de commande et confirmez sur WhatsApp."
+        : "To order, add products to your cart, complete the checkout form and confirm your order through WhatsApp.";
+    }
+
+    if (/seller|vendeur|sell|vendre/i.test(q)) {
+      return french
+        ? "Vous souhaitez vendre sur ABS ? Visitez notre espace vendeur et choisissez Devenir vendeur."
+        : "Would you like to sell on ABS? Visit our seller section and choose Become a seller.";
+    }
+
+    if (/human|agent|support|contact|service client|aide|help/i.test(q)) {
+      return french
+        ? "Vous pouvez contacter directement notre équipe ABS sur WhatsApp au +227 70 16 22 58."
+        : "You can contact the ABS support team directly on WhatsApp at +227 70 16 22 58.";
+    }
+
+    return french
+      ? "Je n'ai pas encore la réponse à cette question. Essayez de demander des informations sur nos produits, les prix, la livraison, les paiements ou les commandes. Vous pouvez aussi contacter notre équipe ABS."
+      : "I don't have an answer to that question yet. Try asking about products, prices, delivery, payments or orders. You can also contact our ABS support team.";
+  }
+
+  function sendMessage() {
+    const question = input.value.trim();
+    if (!question) return;
+
+    addMessage(question, "abs-user");
+    input.value = "";
+
+    reply(answer(question));
+  }
+
+  send.addEventListener("click", sendMessage);
+
+  input.addEventListener("keydown", function (event) {
+    if (event.key === "Enter") sendMessage();
+  });
+});
+</script>
+
 </body>
 </html>
