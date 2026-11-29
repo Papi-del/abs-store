@@ -600,7 +600,7 @@ document.addEventListener("DOMContentLoaded", function () {
   function answer(question) {
   const q = question.toLowerCase();
 
-  if (/english please|speak english|change to english/i.test(q)) {
+  if (/english please|speak english|change to english|change language/i.test(q)) {
     language = "en";
     localStorage.setItem("absChatLanguage", "en");
     return "Sure! I'll speak English from now on. How can I help you?";
