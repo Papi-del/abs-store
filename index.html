@@ -566,6 +566,8 @@ onAuthStateChanged(auth, user => {
   createBtn.hidden = !!user;
   loginBtn.hidden = !!user;
   logoutBtn.hidden = !user;
+email.hidden = !!user;
+password.hidden = !!user;
 
   dashboard.hidden = !user;
 
