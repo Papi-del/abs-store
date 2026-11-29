@@ -180,6 +180,48 @@ body.light-mode .abs-bot {
   <button type="button" id="privacyOption">🔒 Confidentialité</button>
 </div>
 <div class="menu-overlay" id="menuOverlay"></div>
+
+<!-- ABS CUSTOMER SERVICE ASSISTANT -->
+<button id="absChatButton" type="button" aria-label="Open ABS Assistant">💬</button>
+
+<div id="absChatWindow">
+  <div class="abs-chat-header">
+    <span>✦ ABS Assistant</span>
+    <button id="absChatClose" type="button" aria-label="Close chat">×</button>
+  </div>
+
+  <div id="absChatMessages">
+    <div class="abs-message abs-bot">
+      Welcome to ABS Boutique! 👋
+      <br><br>
+      Please choose your preferred language.
+      <br><br>
+      Bienvenue chez ABS Boutique !
+      <br>
+      Veuillez choisir votre langue préférée.
+    </div>
+
+    <div id="absLanguageSelection" style="display:flex;flex-direction:column;gap:10px;padding:10px;">
+      <button type="button" data-language="en" class="abs-language-choice"
+        style="padding:13px;background:#d4af37;color:#111;border:0;border-radius:9px;font-weight:bold;">
+        🇬🇧 English
+      </button>
+
+      <button type="button" data-language="fr" class="abs-language-choice"
+        style="padding:13px;background:#d4af37;color:#111;border:0;border-radius:9px;font-weight:bold;">
+        🇫🇷 Français
+      </button>
+    </div>
+  </div>
+
+  <div class="abs-chat-input" id="absChatInputArea" hidden>
+    <input id="absChatInput" type="text"
+      placeholder="Write your message..."
+      autocomplete="off">
+    <button id="absChatSend" type="button">➤</button>
+  </div>
+</div>
+
 <aside class="sidebar" id="sidebar" aria-label="Menu principal">
   <button class="menu-btn" id="closeSidebar" aria-label="Fermer le menu">✕</button>
   <h2>🛍️ ABS Boutique</h2><p class="note">Bienvenue chez ABS 🇳🇪</p>
