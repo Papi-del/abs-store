@@ -547,6 +547,8 @@ const message = document.getElementById("accountMessage");
 const createBtn = document.getElementById("createAccountBtn");
 const loginBtn = document.getElementById("loginBtn");
 const logoutBtn = document.getElementById("logoutBtn");
+const dashboard = document.getElementById("accountDashboard");
+const customerEmail = document.getElementById("customerEmail");
 
 createBtn.addEventListener("click", async () => {
   try { await createUserWithEmailAndPassword(auth, email.value.trim(), password.value); message.textContent = "Compte créé avec succès !"; }
