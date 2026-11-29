@@ -517,5 +517,58 @@ document.addEventListener("DOMContentLoaded", function () {
   document.getElementById("languageOption").addEventListener("click", () => alert("La langue actuellement disponible est le français."));
 });
 </script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const chatButton = document.getElementById("absChatButton");
+  const chatWindow = document.getElementById("absChatWindow");
+  const closeButton = document.getElementById("absChatClose");
+  const messages = document.getElementById("absChatMessages");
+  const languageSelection = document.getElementById("absLanguageSelection");
+  const inputArea = document.getElementById("absChatInputArea");
+  const chatInput = document.getElementById("absChatInput");
+
+  let language = localStorage.getItem("absChatLanguage");
+
+  chatButton.addEventListener("click", function () {
+    chatWindow.classList.toggle("open");
+  });
+
+  closeButton.addEventListener("click", function () {
+    chatWindow.classList.remove("open");
+  });
+
+  function selectLanguage(selectedLanguage) {
+    language = selectedLanguage;
+    localStorage.setItem("absChatLanguage", language);
+
+    languageSelection.style.display = "none";
+    inputArea.hidden = false;
+
+    messages.querySelector(".abs-message").innerHTML =
+      language === "fr"
+        ? "Bonjour ! 👋 Bienvenue chez ABS Boutique.<br><br>Je suis votre assistant virtuel. Comment puis-je vous aider ?"
+        : "Hello! 👋 Welcome to ABS Boutique.<br><br>I am your virtual assistant. How can I help you today ?";
+
+    chatInput.placeholder =
+      language === "fr"
+        ? "Écrivez votre message..."
+        : "Write your message...";
+
+    chatInput.focus();
+  }
+
+  document.querySelectorAll(".abs-language-choice").forEach(button => {
+    button.addEventListener("click", function () {
+      selectLanguage(this.dataset.language);
+    });
+  });
+
+  if (language === "en" || language === "fr") {
+    selectLanguage(language);
+  }
+});
+</script>
+
 </body>
 </html>
