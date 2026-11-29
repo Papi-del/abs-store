@@ -404,19 +404,99 @@ function filterProducts(cat, btn) {
   renderProducts(filtered);
 }
 
-document.querySelector("#orderForm").addEventListener("submit", e => {
+
+document.querySelector("#orderForm").addEventListener("submit", async e => {
   e.preventDefault();
-  if (!cart.length) { alert("Ajoutez au moins un produit au panier."); return; }
-  const f = new FormData(e.target);
-  const total = cart.reduce((s,i) => { const p = products.find(x => x.id === i.id); return s + (p ? p.price * i.qty : 0); }, 0);
-  const city = f.get("city");
+
+  if (!cart.length) {
+    alert("Add at least one product to your cart.");
+    return;
+  }
+
+  const form = e.target;
+  const f = new FormData(form);
+
+  const subtotal = cart.reduce((sum, item) => {
+    const product = products.find(p => p.id === item.id);
+    return sum + (product ? product.price * item.qty : 0);
+  }, 0);
+
+  const city = String(f.get("city") || "");
   const deliveryFee = city === "Niamey" ? 1000 : 0;
-  const deliveryText = city === "Niamey" ? "1 000 FCFA" : "À confirmer selon la destination";
-  const grandTotal = total + deliveryFee;
-  const lines = cart.map(i => { const p = products.find(x => x.id === i.id); return p ? `- ${p.name} x${i.qty} = ${money(p.price * i.qty)} FCFA` : ""; }).filter(Boolean).join("\n");
-  const msg = `Bonjour ABS,\nJe souhaite passer une commande.\n\nNom : ${f.get("name")}\nTéléphone : ${f.get("phone")}\nVille : ${city}\nAdresse : ${f.get("address")}\nPaiement : ${f.get("payment")}\nLivraison : ${f.get("delivery")}\n\nProduits :\n${lines}\n\nSous-total produits : ${money(total)} FCFA\nFrais de livraison : ${deliveryText}\nTotal à payer : ${money(grandTotal)} FCFA${city !== "Niamey" ? " (hors frais de livraison)" : ""}\n\nMerci de confirmer ma commande.`;
-  window.open("https://wa.me/22770162258?text=" + encodeURIComponent(msg), "_blank");
+
+  const items = cart.map(item => {
+    const product = products.find(p => p.id === item.id);
+
+    return product ? {
+      productId: product.id,
+      name: product.name,
+      category: product.cat,
+      price: product.price,
+      quantity: item.qty
+    } : null;
+  }).filter(Boolean);
+
+  if (!items.length) {
+    alert("Your cart contains no valid products.");
+    return;
+  }
+
+  const orderNumber =
+    "ABS-" + Date.now() + "-" +
+    Math.floor(1000 + Math.random() * 9000);
+
+  const orderData = {
+    orderNumber: orderNumber,
+    customerName: String(f.get("name") || "").trim(),
+    phone: String(f.get("phone") || "").trim(),
+    city: city,
+    address: String(f.get("address") || "").trim(),
+    paymentMethod: String(f.get("payment") || ""),
+    deliveryMethod: String(f.get("delivery") || ""),
+    items: items,
+    subtotal: subtotal,
+    deliveryFee: deliveryFee,
+    total: subtotal + deliveryFee,
+    status: "pending",
+    createdAt: serverTimestamp()
+  };
+
+  if (!orderData.customerName || !orderData.phone ||
+      !orderData.city || !orderData.address ||
+      !orderData.paymentMethod || !orderData.deliveryMethod) {
+    alert("Please complete all checkout fields.");
+    return;
+  }
+
+  const submitButton = form.querySelector('[type="submit"]');
+
+  try {
+    if (submitButton) submitButton.disabled = true;
+
+    const orderRef = await addDoc(
+      collection(db, "orders"),
+      orderData
+    );
+
+    alert(
+      "Your ABS order has been received!\\n\\n" +
+      "Order number: " + orderNumber +
+      "\\nTracking code: " + orderRef.id +
+      "\\n\\nPlease keep your tracking code safe."
+    );
+
+    cart = [];
+    renderCart();
+    form.reset();
+
+  } catch (error) {
+    console.error("ABS order submission error:", error);
+    alert("We could not submit your order. Please try again.");
+  } finally {
+    if (submitButton) submitButton.disabled = false;
+  }
 });
+
 
 renderProducts();
 renderCart();
