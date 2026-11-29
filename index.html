@@ -29,6 +29,137 @@ footer{text-align:center;padding:30px;color:#999;border-top:1px solid #29292e}.n
 body.light-mode .product-modal-content{background:#fff;color:#222}.detail-price{font-size:20px;font-weight:bold;margin:12px 0;color:#d4af37}body.light-mode .detail-price{color:#9a7410}.detail-close,.detail-add{border:0;border-radius:8px;padding:12px;font-weight:bold}.detail-close{background:#29292e;color:white;margin-bottom:12px}.detail-add{background:#d4af37;width:100%;margin-top:12px}
 body.light-mode{--black:#f8f8f8;--white:#151515;--muted:#555;--card:#fff;background:var(--black);color:var(--white)}body.light-mode header{background:#fff;border-bottom:1px solid #ddd}body.light-mode nav a{color:#151515}body.light-mode .hero{background:linear-gradient(135deg,#fff,#eee)}body.light-mode .hero p{color:#444}body.light-mode .sidebar,body.light-mode .dropdown{background:#fff;color:#151515}body.light-mode .sidebar a,body.light-mode .dropdown button{color:#151515}body.light-mode .filters button{background:#eee;color:#151515}body.light-mode .filters button.active{background:var(--gold)}body.light-mode #cart{background:#eee}body.light-mode form,body.light-mode input,body.light-mode select,body.light-mode textarea{background:#fff;color:#151515}body.light-mode .card{border-color:#ddd}body.light-mode .photo{background:#fff}body.light-mode .product-modal-content{background:#fff;color:#151515}body.light-mode .product-modal-content h3{color:#9a7410}body.light-mode .detail-close{background:#eee;color:#151515}
 .image-fallback{color:#aaa;font-size:13px;text-align:center;padding:12px}
+
+/* ABS CUSTOMER SERVICE ASSISTANT */
+#absChatButton {
+  position:fixed;
+  bottom:22px;
+  right:18px;
+  width:62px;
+  height:62px;
+  border:2px solid #d4af37;
+  border-radius:50%;
+  background:#151519;
+  color:#d4af37;
+  font-size:27px;
+  cursor:pointer;
+  z-index:2000;
+  box-shadow:0 4px 18px #0008;
+}
+
+#absChatWindow {
+  display:none;
+  position:fixed;
+  bottom:95px;
+  right:15px;
+  width:350px;
+  max-width:calc(100vw - 30px);
+  height:480px;
+  max-height:70vh;
+  background:#151519;
+  border:1px solid #d4af37;
+  border-radius:16px;
+  overflow:hidden;
+  z-index:2000;
+  box-shadow:0 8px 30px #0009;
+  flex-direction:column;
+}
+
+#absChatWindow.open {
+  display:flex;
+}
+
+.abs-chat-header {
+  background:#0b0b0d;
+  color:#d4af37;
+  padding:16px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  font-weight:bold;
+}
+
+#absChatClose {
+  background:none;
+  border:0;
+  color:white;
+  font-size:23px;
+  cursor:pointer;
+}
+
+#absChatMessages {
+  flex:1;
+  overflow-y:auto;
+  padding:14px;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+
+.abs-message {
+  padding:11px 13px;
+  border-radius:12px;
+  max-width:85%;
+  font-size:14px;
+  line-height:1.5;
+}
+
+.abs-bot {
+  background:#29292e;
+  color:white;
+  align-self:flex-start;
+}
+
+.abs-user {
+  background:#d4af37;
+  color:#111;
+  align-self:flex-end;
+}
+
+.abs-chat-input {
+  display:flex;
+  gap:7px;
+  padding:12px;
+  border-top:1px solid #333;
+}
+
+#absChatInput {
+  flex:1;
+  min-width:0;
+  background:#0b0b0d;
+  color:white;
+  border:1px solid #444;
+  border-radius:8px;
+  padding:11px;
+}
+
+#absChatSend {
+  background:#d4af37;
+  color:#111;
+  border:0;
+  border-radius:8px;
+  padding:0 15px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+body.light-mode #absChatWindow {
+  background:#fff;
+  color:#151515;
+}
+
+body.light-mode .abs-bot {
+  background:#eee;
+  color:#151515;
+}
+
+@media(max-width:400px) {
+  #absChatWindow {
+    right:10px;
+    width:calc(100vw - 20px);
+  }
+}
+
 </style>
 </head>
 <body>
