@@ -566,7 +566,15 @@ onAuthStateChanged(auth, user => {
   createBtn.hidden = !!user;
   loginBtn.hidden = !!user;
   logoutBtn.hidden = !user;
-  if (user) message.textContent = "Connecté : " + user.email;
+
+  dashboard.hidden = !user;
+
+  if (user) {
+    customerEmail.textContent = user.email;
+    message.textContent = "Connexion réussie !";
+  } else {
+    customerEmail.textContent = "";
+  }
 });
 </script>
 <script>
