@@ -525,6 +525,14 @@ window.absGetProducts = () => products;
   <button type="button" id="loginBtn">Se connecter</button>
   <button type="button" id="logoutBtn" hidden>Se déconnecter</button>
   <p id="accountMessage" role="status"></p>
+<div id="accountDashboard" hidden style="margin-top:25px;padding:20px;border:1px solid #d4af37;border-radius:12px;">
+  <h3>Bienvenue sur votre compte ABS !</h3>
+  <p>Vous êtes connecté avec :</p>
+  <p id="customerEmail"></p>
+  <h3>Mon espace client</h3>
+  <p>Votre espace personnel ABS.</p>
+  <a href="#checkout">Passer une commande</a>
+</div>
 </section>
 <script type="module">
 import { getApp } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-app.js";
