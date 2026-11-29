@@ -598,11 +598,23 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   function answer(question) {
-    const q = question.toLowerCase();
+  const q = question.toLowerCase();
 
-    const french = language === "fr";
+  if (/english please|speak english|change to english/i.test(q)) {
+    language = "en";
+    localStorage.setItem("absChatLanguage", "en");
+    return "Sure! I'll speak English from now on. How can I help you?";
+  }
 
-    if (/^(hi|hello|hey|bonjour|salut|bonsoir)/i.test(q)) {
+  if (/français|parler français|change to french/i.test(q)) {
+    language = "fr";
+    localStorage.setItem("absChatLanguage", "fr");
+    return "Bien sûr ! Je parlerai français à partir de maintenant. Comment puis-je vous aider ?";
+  }
+
+  const french = language === "fr";
+
+    if (/^(hi|hello|hey|good morning|good afternoon|good evening|bonjour|salut|bonsoir)/i.test(q)) {
       return french
         ? "Bonjour ! Bienvenue chez ABS Boutique. Comment puis-je vous aider ?"
         : "Hello! Welcome to ABS Boutique. How can I help you?";
