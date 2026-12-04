@@ -1155,6 +1155,91 @@ async function loadMonetizationSettings() {
         saveButton.textContent = "Enregistrer les paramètres";
       }
     });
+// ORDERS (read-only list)
+
+async function loadOrders() {
+
+  let box = document.getElementById("ordersCard");
+
+  if (!box) {
+    box = document.createElement("div");
+    box.className = "card";
+    box.id = "ordersCard";
+    document.getElementById("logout").before(box);
+  }
+
+  box.textContent = "Chargement des commandes...";
+
+  try {
+
+    const snapshot = await getDocs(
+      collection(db, "orders")
+    );
+
+    const orders = snapshot.docs
+      .map(d => ({ trackingId: d.id, ...d.data() }))
+      .sort((a, b) =>
+        (b.createdAt?.toMillis?.() || 0) -
+        (a.createdAt?.toMillis?.() || 0)
+      );
+
+    box.replaceChildren();
+
+    const title = document.createElement("h2");
+    title.textContent = "📦 Commandes";
+
+    const count = document.createElement("p");
+    count.className = "small";
+    count.textContent = orders.length + " commande(s)";
+
+    box.append(title, count);
+
+    orders.forEach(order => {
+
+      const row = document.createElement("div");
+      row.className = "product";
+
+      const head = document.createElement("strong");
+      head.textContent = order.orderNumber || "Commande";
+
+      const date = order.createdAt?.toDate
+        ? order.createdAt.toDate().toLocaleString("fr-FR")
+        : "";
+
+      const who = document.createElement("p");
+      who.textContent =
+        date + " · " +
+        (order.customerName || "") + " · " +
+        (order.phone || "") + " · " +
+        (order.city || "");
+
+      const money = document.createElement("p");
+      money.textContent =
+        Number(order.total || 0).toLocaleString("fr-FR") +
+        " FCFA · Statut : " + (order.status || "?");
+
+      const track = document.createElement("p");
+      track.className = "small";
+      track.textContent = "Code de suivi : " + order.trackingId;
+
+      row.append(head, who, money, track);
+      box.append(row);
+
+    });
+
+  } catch (error) {
+
+    box.textContent =
+      "Impossible de charger les commandes : " +
+      error.message;
+
+  }
+
+}
+
+onAuthStateChanged(auth, user => {
+  if (user && user.uid === ADMIN_UID) loadOrders();
+});
 </script>
 </body>
 </html>
