@@ -1279,6 +1279,11 @@ async function loadOrders() {
 onAuthStateChanged(auth, user => {
   if (user && user.uid === ADMIN_UID) loadOrders();
 });
+document.querySelector("#logout")
+.addEventListener("click", async () => {
+  await signOut(auth);
+  message("Vous êtes déconnecté.");
+});
 </script>
 </body>
 </html>
