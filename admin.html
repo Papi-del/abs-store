@@ -1222,7 +1222,46 @@ async function loadOrders() {
       track.className = "small";
       track.textContent = "Code de suivi : " + order.trackingId;
 
-      row.append(head, who, money, track);
+            row.append(head, who, money, track);
+
+      const select = document.createElement("select");
+      select.style.cssText =
+        "width:100%;padding:12px;margin:7px 0;border-radius:7px;background:#29292e;color:white;border:1px solid #555";
+
+      [
+        ["pending", "En attente"],
+        ["confirmed", "Confirmée"],
+        ["processing", "En préparation"],
+        ["dispatched", "Expédiée"],
+        ["delivered", "Livrée"],
+        ["cancelled", "Annulée"]
+      ].forEach(([value, label]) => {
+        const option = document.createElement("option");
+        option.value = value;
+        option.textContent = label;
+        if (order.status === value) option.selected = true;
+        select.append(option);
+      });
+
+      const saveStatus = document.createElement("button");
+      saveStatus.textContent = "Mettre à jour le statut";
+
+      saveStatus.addEventListener("click", async () => {
+        saveStatus.disabled = true;
+        try {
+          await updateDoc(
+            doc(db, "orders", order.trackingId),
+            { status: select.value }
+          );
+          message("Statut de la commande mis à jour.");
+          await loadOrders();
+        } catch (error) {
+          message("Erreur : " + error.message);
+          saveStatus.disabled = false;
+        }
+      });
+
+      row.append(select, saveStatus);
       box.append(row);
 
     });
