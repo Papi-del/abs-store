@@ -1329,6 +1329,129 @@ document.querySelector("#logout")
   await signOut(auth);
   message("Vous êtes déconnecté.");
 });
+// SELLER PRODUCT REVIEW
+
+async function loadSellerProducts() {
+
+  let box = document.getElementById("sellerProductsCard");
+
+  if (!box) {
+    box = document.createElement("div");
+    box.className = "card";
+    box.id = "sellerProductsCard";
+    document.getElementById("logout").before(box);
+  }
+
+  box.textContent = "Chargement des produits vendeurs...";
+
+  try {
+
+    const snapshot = await getDocs(
+      collection(db, "sellerProducts")
+    );
+
+    const order = { pending: 0, approved: 1, rejected: 2 };
+
+    const rows = snapshot.docs
+      .map(d => ({ docId: d.id, ...d.data() }))
+      .sort((a, b) =>
+        (order[a.status] ?? 3) - (order[b.status] ?? 3)
+      );
+
+    box.replaceChildren();
+
+    const title = document.createElement("h2");
+    title.textContent = "🛍️ Produits des vendeurs";
+
+    const count = document.createElement("p");
+    count.className = "small";
+    count.textContent = rows.length + " produit(s)";
+
+    box.append(title, count);
+
+    rows.forEach(p => {
+
+      const row = document.createElement("div");
+      row.className = "product";
+
+      const img = document.createElement("img");
+      img.src = p.image || "";
+      img.alt = p.name || "";
+      img.style.cssText =
+        "width:100%;max-height:220px;object-fit:contain;background:#000;border-radius:8px;margin-bottom:8px";
+
+      const name = document.createElement("strong");
+      name.textContent = p.name || "Produit";
+
+      const info = document.createElement("p");
+      info.textContent =
+        (p.shopName || "Vendeur") + " · " +
+        (p.category || "") + " · " +
+        Number(p.price || 0).toLocaleString("fr-FR") +
+        " FCFA · Stock : " + Number(p.stock || 0);
+
+      const desc = document.createElement("p");
+      desc.className = "small";
+      desc.textContent = p.description || "";
+
+      const state = document.createElement("p");
+      state.textContent = "Statut : " + (p.status || "?");
+
+      row.append(img, name, info, desc, state);
+
+      if (p.status === "pending") {
+
+        const ok = document.createElement("button");
+        ok.textContent = "Approuver";
+
+        const no = document.createElement("button");
+        no.className = "danger";
+        no.textContent = "Refuser";
+
+        const setStatus = async newStatus => {
+          ok.disabled = true;
+          no.disabled = true;
+          try {
+            await updateDoc(
+              doc(db, "sellerProducts", p.docId),
+              { status: newStatus }
+            );
+            message(
+              newStatus === "approved"
+                ? "Produit approuvé."
+                : "Produit refusé."
+            );
+            await loadSellerProducts();
+          } catch (error) {
+            message("Erreur : " + error.message);
+            ok.disabled = false;
+            no.disabled = false;
+          }
+        };
+
+        ok.addEventListener("click", () => setStatus("approved"));
+        no.addEventListener("click", () => setStatus("rejected"));
+
+        row.append(ok, no);
+      }
+
+      box.append(row);
+
+    });
+
+  } catch (error) {
+
+    box.textContent =
+      "Impossible de charger les produits vendeurs : " +
+      error.message;
+
+  }
+
+}
+
+onAuthStateChanged(auth, user => {
+  if (user && user.uid === ADMIN_UID) loadSellerProducts();
+});
 </script>
 </body>
 </html>
