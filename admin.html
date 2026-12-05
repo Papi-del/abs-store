@@ -1233,7 +1233,41 @@ async function loadOrders() {
           .map(i => (i.quantity || 1) + "× " + (i.name || ""))
           .join(", ");
 
-      row.append(head, who, money, details, track);
+            const warn = document.createElement("p");
+      warn.style.cssText =
+        "color:#ff7777;font-weight:bold;font-size:13px";
+      warn.hidden = true;
+
+      window.absProductsCache = window.absProductsCache ||
+        getDocs(collection(db, "products"));
+
+      window.absProductsCache.then(snap => {
+        const real = {};
+        snap.docs.forEach(d => {
+          real[Number(d.data().id)] = Number(d.data().price);
+        });
+
+        let sum = 0;
+        let bad = false;
+
+        (order.items || []).forEach(i => {
+          if (real[Number(i.productId)] !== Number(i.price)) bad = true;
+          sum += Number(i.price || 0) * Number(i.quantity || 1);
+        });
+
+        if (
+          sum !== Number(order.subtotal) ||
+          sum + Number(order.deliveryFee || 0) !== Number(order.total)
+        ) bad = true;
+
+        if (bad) {
+          warn.textContent =
+            "⚠️ Les prix de cette commande ne correspondent pas au catalogue. Vérifiez avant de confirmer.";
+          warn.hidden = false;
+        }
+      }).catch(() => {});
+
+      row.append(head, who, money, warn, details, track);
 
       const select = document.createElement("select");
       select.style.cssText =
