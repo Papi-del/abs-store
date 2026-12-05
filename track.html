@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suivi de commande | ABS</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b0b0d;color:#fff;font-family:Arial,sans-serif}
+header{padding:18px;text-align:center;border-bottom:2px solid #d4af37}
+h1{color:#d4af37;margin:0;letter-spacing:3px}
+main{max-width:480px;margin:25px auto;padding:16px}
+.card{background:#151519;border:1px solid #2b2b31;border-radius:14px;padding:20px;margin-bottom:16px}
+input,button{width:100%;padding:13px;margin:8px 0;border-radius:8px;font-size:16px}
+input{background:#0c0c0f;color:#fff;border:1px solid #444}
+button{background:#d4af37;color:#111;border:0;font-weight:bold;cursor:pointer}
+button.lang{background:#29292e;color:#fff;width:auto;padding:8px 14px;font-size:14px}
+a{color:#d4af37}
+.step{display:flex;align-items:center;gap:12px;padding:10px 0;color:#777}
+.dot{width:22px;height:22px;border-radius:50%;border:2px solid #555;flex-shrink:0}
+.step.done{color:#fff}
+.step.done .dot{background:#d4af37;border-color:#d4af37}
+.step.current{color:#d4af37;font-weight:bold}
+.cancelled{color:#ff7777;font-weight:bold}
+.small{color:#aaa;font-size:13px}
+.item{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #29292e}
+</style>
+</head>
+<body>
+<header>
+  <h1>ABS</h1>
+  <p id="subtitle"></p>
+  <button class="lang" id="langBtn" type="button"></button>
+</header>
+
+<main>
+  <div class="card">
+    <form id="trackForm">
+      <label id="codeLabel" for="code"></label>
+      <input id="code" type="text" autocomplete="off" required>
+      <button type="submit" id="trackBtn"></button>
+    </form>
+    <p id="msg" role="status"></p>
+  </div>
+
+  <div class="card" id="result" hidden></div>
+
+  <p><a href="index.html" id="backLink"></a></p>
+</main>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-app.js";
+import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore.js";
+
+const app = initializeApp({
+  apiKey: "AIzaSyAAPTXI1XgocRJtN3FDMUTMwBgiUzG8ymk",
+  authDomain: "abs-boutique.firebaseapp.com",
+  projectId: "abs-boutique",
+  storageBucket: "abs-boutique.firebasestorage.app",
+  messagingSenderId: "935883852934",
+  appId: "1:935883852934:web:7b410699768c024860d507"
+});
+const db = getFirestore(app);
+
+const TEXT = {
+  fr: {
+    subtitle: "Suivi de commande",
+    label: "Code de suivi",
+    placeholder: "Collez votre code de suivi",
+    button: "Suivre ma commande",
+    back: "← Retour à la boutique",
+    lang: "English",
+    searching: "Recherche en cours...",
+    notFound: "Aucune commande trouvée avec ce code. Vérifiez le code et réessayez.",
+    error: "Impossible de charger la commande. Réessayez plus tard.",
+    order: "Commande",
+    date: "Date",
+    status: "Statut actuel",
+    items: "Articles",
+    total: "Total",
+    city: "Ville",
+    cancelled: "Cette commande a été annulée.",
+    steps: {
+      pending: "Commande reçue",
+      confirmed: "Commande confirmée",
+      processing: "En préparation",
+      dispatched: "Expédiée",
+      delivered: "Livrée"
+    }
+  },
+  en: {
+    subtitle: "Order tracking",
+    label: "Tracking code",
+    placeholder: "Paste your tracking code",
+    button: "Track my order",
+    back: "← Back to the shop",
+    lang: "Français",
+    searching: "Searching...",
+    notFound: "No order found with this code. Check the code and try again.",
+    error: "Could not load the order. Please try again later.",
+    order: "Order",
+    date: "Date",
+    status: "Current status",
+    items: "Items",
+    total: "Total",
+    city: "City",
+    cancelled: "This order has been cancelled.",
+    steps: {
+      pending: "Order received",
+      confirmed: "Order confirmed",
+      processing: "Being prepared",
+      dispatched: "Dispatched",
+      delivered: "Delivered"
+    }
+  }
+};
+
+const ORDER = ["pending", "confirmed", "processing", "dispatched", "delivered"];
+
+let lang = localStorage.getItem("absChatLanguage") === "en" ? "en" : "fr";
+let lastOrder = null;
+
+const $ = id => document.getElementById(id);
+
+function applyText() {
+  const t = TEXT[lang];
+  document.documentElement.lang = lang;
+  $("subtitle").textContent = t.subtitle;
+  $("codeLabel").textContent = t.label;
+  $("code").placeholder = t.placeholder;
+  $("trackBtn").textContent = t.button;
+  $("backLink").textContent = t.back;
+  $("langBtn").textContent = t.lang;
+  if (lastOrder) showOrder(lastOrder);
+}
+
+$("langBtn").addEventListener("click", () => {
+  lang = lang === "fr" ? "en" : "fr";
+  localStorage.setItem("absChatLanguage", lang);
+  applyText();
+});
+
+function showOrder(order) {
+  const t = TEXT[lang];
+  const box = $("result");
+  box.replaceChildren();
+
+  const title = document.createElement("h2");
+  title.textContent = t.order + " " + (order.orderNumber || "");
+  title.style.color = "#d4af37";
+  box.append(title);
+
+  const date = order.createdAt && order.createdAt.toDate
+    ? order.createdAt.toDate().toLocaleString(lang === "fr" ? "fr-FR" : "en-GB")
+    : "";
+  const info = document.createElement("p");
+  info.className = "small";
+  info.textContent = t.date + " : " + date + " · " + t.city + " : " + (order.city || "");
+  box.append(info);
+
+  if (order.status === "cancelled") {
+    const c = document.createElement("p");
+    c.className = "cancelled";
+    c.textContent = t.cancelled;
+    box.append(c);
+  } else {
+    const currentIndex = ORDER.indexOf(order.status);
+    ORDER.forEach((key, i) => {
+      const row = document.createElement("div");
+      row.className = "step" + (i < currentIndex ? " done" : "") + (i === currentIndex ? " done current" : "");
+      const dot = document.createElement("span");
+      dot.className = "dot";
+      const label = document.createElement("span");
+      label.textContent = t.steps[key];
+      row.append(dot, label);
+      box.append(row);
+    });
+  }
+
+  const itemsTitle = document.createElement("h3");
+  itemsTitle.textContent = t.items;
+  box.append(itemsTitle);
+
+  (order.items || []).forEach(item => {
+    const row = document.createElement("div");
+    row.className = "item";
+    const left = document.createElement("span");
+    left.textContent = (item.quantity || 1) + " × " + (item.name || "");
+    const right = document.createElement("span");
+    right.textContent = (Number(item.price || 0) * Number(item.quantity || 1)).toLocaleString("fr-FR") + " FCFA";
+    row.append(left, right);
+    box.append(row);
+  });
+
+  const total = document.createElement("p");
+  total.style.cssText = "font-weight:bold;color:#d4af37;font-size:18px";
+  total.textContent = t.total + " : " + Number(order.total || 0).toLocaleString("fr-FR") + " FCFA";
+  box.append(total);
+
+  box.hidden = false;
+}
+
+async function track(code) {
+  const t = TEXT[lang];
+  const msg = $("msg");
+  $("result").hidden = true;
+  lastOrder = null;
+
+  const clean = code.trim();
+  if (!clean || clean.includes("/")) {
+    msg.textContent = t.notFound;
+    return;
+  }
+
+  msg.textContent = t.searching;
+
+  try {
+    const snap = await getDoc(doc(db, "orders", clean));
+    if (!snap.exists()) {
+      msg.textContent = t.notFound;
+      return;
+    }
+    msg.textContent = "";
+    lastOrder = snap.data();
+    showOrder(lastOrder);
+  } catch (error) {
+    console.error(error);
+    msg.textContent = t.error;
+  }
+}
+
+$("trackForm").addEventListener("submit", event => {
+  event.preventDefault();
+  track($("code").value);
+});
+
+applyText();
+
+const fromLink = new URLSearchParams(location.search).get("code");
+if (fromLink) {
+  $("code").value = fromLink;
+  track(fromLink);
+}
+</script>
+</body>
+</html>
