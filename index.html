@@ -488,11 +488,13 @@ document.querySelector("#orderForm").addEventListener("submit", async e => {
       orderData
     );
 
-    alert(
-      "Your ABS order has been received!\\n\\n" +
-      "Order number: " + orderNumber +
-      "\\nTracking code: " + orderRef.id +
-      "\\n\\nPlease keep your tracking code safe."
+        alert(
+      "Votre commande ABS a bien été reçue !\n\n" +
+      "Numéro de commande : " + orderNumber +
+      "\nCode de suivi : " + orderRef.id +
+      "\n\nSuivez votre commande ici :\n" +
+      "https://papi-del.github.io/abs-store/track.html?code=" + orderRef.id +
+      "\n\nGardez bien ce code."
     );
 
     cart = [];
