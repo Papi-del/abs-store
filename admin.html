@@ -1222,7 +1222,18 @@ async function loadOrders() {
       track.className = "small";
       track.textContent = "Code de suivi : " + order.trackingId;
 
-            row.append(head, who, money, track);
+                  const details = document.createElement("p");
+      details.className = "small";
+      details.textContent =
+        "Adresse : " + (order.address || "") +
+        " · Paiement : " + (order.paymentMethod || "") +
+        " · Livraison : " + (order.deliveryMethod || "") +
+        " · Articles : " +
+        (order.items || [])
+          .map(i => (i.quantity || 1) + "× " + (i.name || ""))
+          .join(", ");
+
+      row.append(head, who, money, details, track);
 
       const select = document.createElement("select");
       select.style.cssText =
