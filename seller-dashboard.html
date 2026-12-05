@@ -1,61 +1,31 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Tableau de bord vendeur | ABS Niger</title>
-
   <style>
     * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      background: #111;
-      color: white;
-      font-family: Arial, sans-serif;
-    }
-
-    header {
-      background: #000;
-      color: #d4af37;
-      padding: 20px;
-      text-align: center;
-    }
-
-    main {
-      padding: 20px;
-      max-width: 800px;
-      margin: auto;
-    }
-
-    .card {
-      background: #1c1c1c;
-      border: 1px solid #333;
-      padding: 20px;
-      border-radius: 12px;
-      margin-bottom: 20px;
-    }
-
-    button {
-      background: #d4af37;
-      color: #111;
-      border: none;
-      padding: 12px 18px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-weight: bold;
-    }
-
+    body { margin: 0; background: #111; color: white; font-family: Arial, sans-serif; }
+    header { background: #000; color: #d4af37; padding: 20px; text-align: center; }
+    main { padding: 20px; max-width: 800px; margin: auto; }
+    .card { background: #1c1c1c; border: 1px solid #333; padding: 20px; border-radius: 12px; margin-bottom: 20px; }
+    button { background: #d4af37; color: #111; border: none; padding: 12px 18px; border-radius: 8px; cursor: pointer; font-weight: bold; }
+    button:disabled { opacity: .6; cursor: wait; }
+    button.danger { background: #9f3030; color: white; }
+    form input, form select, form textarea { width: 100%; padding: 12px; margin: 7px 0; border-radius: 7px; border: 1px solid #555; background: #29292e; color: white; font-size: 15px; }
+    form button { width: 100%; }
     .hidden { display: none; }
-
-    #message {
-      text-align: center;
-      padding: 20px;
-      line-height: 1.6;
-    }
-
+    #message { text-align: center; padding: 20px; line-height: 1.6; }
     a { color: #d4af37; }
+    .small { color: #bbb; font-size: 13px; }
+    .product { border-bottom: 1px solid #333; padding: 14px 0; display: flex; gap: 12px; align-items: flex-start; }
+    .product img { width: 70px; height: 70px; object-fit: cover; border-radius: 8px; background: #000; flex-shrink: 0; }
+    .product .info { flex: 1; }
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 12px; font-size: 12px; font-weight: bold; }
+    .badge.pending { background: #5c4a10; color: #f0d477; }
+    .badge.approved { background: #14532d; color: #6ee7a0; }
+    .badge.rejected { background: #5c1a1a; color: #ff9999; }
   </style>
 </head>
 
@@ -72,41 +42,71 @@
 </div>
 
 <main id="dashboard" class="hidden">
+
   <div class="card">
     <h2>Bienvenue dans votre boutique</h2>
     <p>Boutique : <strong id="shopName">Chargement...</strong></p>
     <p>Statut du compte : <strong>Approuvé</strong></p>
-    <p>Gérez votre boutique depuis cet espace.</p>
+    <p><a href="track.html">🔎 Suivre une commande</a></p>
+  </div>
+
+  <div class="card">
+    <h2>Ajouter un produit</h2>
+    <p class="small">Votre produit sera examiné par ABS avant d'apparaître dans la boutique.</p>
+
+    <form id="productForm">
+      <input id="pName" placeholder="Nom du produit" maxlength="120" required>
+
+      <select id="pCategory" required>
+        <option value="">Catégorie</option>
+        <option>Parfums</option>
+        <option>Sacs</option>
+        <option>Chaussures</option>
+        <option>Vêtements</option>
+        <option>Accessoires</option>
+        <option>Soins de beauté</option>
+        <option>Autre</option>
+      </select>
+
+      <input id="pPrice" type="number" min="1" step="1" placeholder="Prix en FCFA" required>
+      <input id="pStock" type="number" min="0" step="1" placeholder="Quantité en stock" required>
+
+      <label class="small" for="pImage">📸 Photo du produit (JPG, PNG ou WebP, max 5 Mo)</label>
+      <input id="pImage" type="file" accept="image/*" required>
+
+      <textarea id="pDescription" placeholder="Description du produit" maxlength="1000" required></textarea>
+
+      <button id="addBtn" type="submit">Ajouter le produit</button>
+    </form>
+
+    <p id="formMessage" role="status"></p>
   </div>
 
   <div class="card">
     <h2>Mes produits</h2>
-    <p>La gestion des produits sera disponible à la prochaine étape.</p>
+    <p id="productCount" class="small">Chargement...</p>
+    <div id="productList"></div>
   </div>
 
   <div class="card">
     <h2>Mes commandes</h2>
     <p>La gestion des commandes sera disponible prochainement.</p>
   </div>
+
 </main>
 
 <script type="module">
   import { initializeApp } from
-    "https://www.gstatic.com/firebasejs/12.4.0/firebase-app.js";
+    "https://www.gstatic.com/firebasejs/13.0.0/firebase-app.js";
+
+  import { getAuth, onAuthStateChanged, signOut } from
+    "https://www.gstatic.com/firebasejs/13.0.0/firebase-auth.js";
 
   import {
-    getAuth,
-    onAuthStateChanged,
-    signOut
+    getFirestore, doc, getDoc, addDoc, deleteDoc,
+    collection, query, where, getDocs, serverTimestamp
   } from
-    "https://www.gstatic.com/firebasejs/12.4.0/firebase-auth.js";
-
-  import {
-    getFirestore,
-    doc,
-    getDoc
-  } from
-    "https://www.gstatic.com/firebasejs/12.4.0/firebase-firestore.js";
+    "https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyAAPTXI1XgocRJtN3FDMUTMwBgiUzG8ymk",
@@ -121,79 +121,233 @@
   const auth = getAuth(app);
   const db = getFirestore(app);
 
+  const CLOUD_NAME = "llyzxrbi";
+  const UPLOAD_PRESET = "abs_boutique_products";
+
   const message = document.getElementById("message");
   const dashboard = document.getElementById("dashboard");
   const logoutBtn = document.getElementById("logoutBtn");
+  const productForm = document.getElementById("productForm");
+  const formMessage = document.getElementById("formMessage");
+  const addBtn = document.getElementById("addBtn");
+  const productList = document.getElementById("productList");
+  const productCount = document.getElementById("productCount");
+
+  let currentSeller = null;
 
   function afficherMessage(texte) {
     message.textContent = texte;
     message.classList.remove("hidden");
   }
 
+  async function uploadImage(file) {
+    const allowed = ["image/jpeg", "image/png", "image/webp"];
+    if (!allowed.includes(file.type)) {
+      throw new Error("Choisissez une image JPG, PNG ou WebP.");
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      throw new Error("La photo ne doit pas dépasser 5 Mo.");
+    }
+
+    const data = new FormData();
+    data.append("file", file);
+    data.append("upload_preset", UPLOAD_PRESET);
+
+    const response = await fetch(
+      "https://api.cloudinary.com/v1_1/" + CLOUD_NAME + "/image/upload",
+      { method: "POST", body: data }
+    );
+    const result = await response.json();
+
+    if (!response.ok || !result.secure_url) {
+      throw new Error(
+        (result.error && result.error.message) ||
+        "Échec de l'envoi de la photo."
+      );
+    }
+    return result.secure_url;
+  }
+
+  const STATUS_LABELS = {
+    pending: "En attente d'approbation",
+    approved: "Approuvé",
+    rejected: "Refusé"
+  };
+
+  async function loadMyProducts() {
+    productCount.textContent = "Chargement...";
+    productList.replaceChildren();
+
+    try {
+      const q = query(
+        collection(db, "sellerProducts"),
+        where("sellerId", "==", currentSeller.uid)
+      );
+      const snap = await getDocs(q);
+
+      const rows = snap.docs
+        .map(d => ({ docId: d.id, ...d.data() }))
+        .sort((a, b) =>
+          ((b.createdAt && b.createdAt.toMillis && b.createdAt.toMillis()) || 0) -
+          ((a.createdAt && a.createdAt.toMillis && a.createdAt.toMillis()) || 0)
+        );
+
+      productCount.textContent = rows.length + " produit(s)";
+
+      rows.forEach(p => {
+        const row = document.createElement("div");
+        row.className = "product";
+
+        const img = document.createElement("img");
+        img.src = p.image || "";
+        img.alt = p.name || "";
+
+        const info = document.createElement("div");
+        info.className = "info";
+
+        const title = document.createElement("strong");
+        title.textContent = p.name || "Produit";
+
+        const details = document.createElement("p");
+        details.className = "small";
+        details.textContent =
+          (p.category || "") + " · " +
+          Number(p.price || 0).toLocaleString("fr-FR") + " FCFA · Stock : " +
+          Number(p.stock || 0);
+
+        const badge = document.createElement("span");
+        const st = STATUS_LABELS[p.status] ? p.status : "pending";
+        badge.className = "badge " + st;
+        badge.textContent = STATUS_LABELS[st];
+
+        const del = document.createElement("button");
+        del.className = "danger";
+        del.textContent = "Supprimer";
+        del.style.cssText = "margin-top:10px;padding:8px 14px";
+        del.addEventListener("click", async () => {
+          if (!confirm("Supprimer « " + p.name + " » ? Cette action est irréversible.")) return;
+          del.disabled = true;
+          try {
+            await deleteDoc(doc(db, "sellerProducts", p.docId));
+            await loadMyProducts();
+          } catch (error) {
+            console.error(error);
+            formMessage.textContent = "Suppression impossible : " + error.message;
+            del.disabled = false;
+          }
+        });
+
+        info.append(title, details, badge, document.createElement("br"), del);
+        row.append(img, info);
+        productList.append(row);
+      });
+
+    } catch (error) {
+      console.error(error);
+      productCount.textContent = "Impossible de charger vos produits.";
+    }
+  }
+
+  productForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (!currentSeller) return;
+
+    addBtn.disabled = true;
+    formMessage.textContent = "📸 Envoi de la photo en cours...";
+
+    try {
+      const file = document.getElementById("pImage").files[0];
+      if (!file) throw new Error("Veuillez choisir une photo.");
+
+      const imageUrl = await uploadImage(file);
+
+      const price = Number(document.getElementById("pPrice").value);
+      const stock = Number(document.getElementById("pStock").value);
+
+      if (!Number.isFinite(price) || price <= 0) throw new Error("Prix invalide.");
+      if (!Number.isFinite(stock) || stock < 0) throw new Error("Stock invalide.");
+
+      formMessage.textContent = "Enregistrement...";
+
+      await addDoc(collection(db, "sellerProducts"), {
+        sellerId: currentSeller.uid,
+        shopName: currentSeller.shopName,
+        name: document.getElementById("pName").value.trim(),
+        category: document.getElementById("pCategory").value,
+        price: price,
+        stock: stock,
+        image: imageUrl,
+        description: document.getElementById("pDescription").value.trim(),
+        status: "pending",
+        createdAt: serverTimestamp()
+      });
+
+      formMessage.textContent =
+        "Produit envoyé ! Il apparaîtra dans la boutique après approbation par ABS.";
+      productForm.reset();
+      await loadMyProducts();
+
+    } catch (error) {
+      console.error(error);
+      formMessage.textContent = "Erreur : " + error.message;
+    } finally {
+      addBtn.disabled = false;
+    }
+  });
+
   onAuthStateChanged(auth, async (user) => {
     dashboard.classList.add("hidden");
     logoutBtn.classList.add("hidden");
+    currentSeller = null;
 
     if (!user) {
-      afficherMessage(
-        "Veuillez vous connecter avec votre compte vendeur."
-      );
+      afficherMessage("Veuillez vous connecter avec votre compte vendeur.");
       return;
     }
 
     afficherMessage("Vérification de l'approbation de votre compte...");
 
     try {
-      const sellerRef = doc(db, "sellers", user.uid);
-      const sellerSnap = await getDoc(sellerRef);
+      const sellerSnap = await getDoc(doc(db, "sellers", user.uid));
 
       if (!sellerSnap.exists()) {
         await signOut(auth);
-        afficherMessage(
-          "Aucun profil vendeur trouvé. Veuillez contacter l'administration ABS."
-        );
+        afficherMessage("Aucun profil vendeur trouvé. Veuillez contacter l'administration ABS.");
         return;
       }
 
       const seller = sellerSnap.data();
 
-      if (
-        seller.ownerUid !== user.uid ||
-        seller.status !== "approved"
-      ) {
+      if (seller.ownerUid !== user.uid || seller.status !== "approved") {
         await signOut(auth);
-        afficherMessage(
-          "Votre compte vendeur n'est pas autorisé à accéder à ce tableau de bord."
-        );
+        afficherMessage("Votre compte vendeur n'est pas autorisé à accéder à ce tableau de bord.");
         return;
       }
 
-      document.getElementById("shopName").textContent =
-        seller.shopName || "Ma boutique";
+      currentSeller = { uid: user.uid, shopName: seller.shopName || "Ma boutique" };
+
+      document.getElementById("shopName").textContent = currentSeller.shopName;
 
       message.classList.add("hidden");
       dashboard.classList.remove("hidden");
       logoutBtn.classList.remove("hidden");
 
+      await loadMyProducts();
+
     } catch (error) {
       console.error(error);
-      afficherMessage(
-        "Impossible de vérifier votre compte. Veuillez réessayer ou contacter l'administration ABS."
-      );
+      afficherMessage("Impossible de vérifier votre compte. Veuillez réessayer ou contacter l'administration ABS.");
     }
   });
 
   logoutBtn.addEventListener("click", async () => {
     logoutBtn.disabled = true;
-
     try {
       await signOut(auth);
       window.location.href = "connexion-vendeur.html";
     } catch (error) {
       console.error(error);
-      afficherMessage(
-        "La déconnexion a échoué. Veuillez réessayer."
-      );
+      afficherMessage("La déconnexion a échoué. Veuillez réessayer.");
       logoutBtn.disabled = false;
     }
   });
