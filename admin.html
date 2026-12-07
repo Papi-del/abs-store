@@ -1238,8 +1238,22 @@ async function loadOrders() {
         "color:#ff7777;font-weight:bold;font-size:13px";
       warn.hidden = true;
 
-      window.absProductsCache = window.absProductsCache ||
-        getDocs(collection(db, "products"));
+            window.absProductsCache = window.absProductsCache ||
+        Promise.all([
+          getDocs(collection(db, "products")),
+          getDocs(collection(db, "sellerProducts"))
+        ]);
+
+      window.absProductsCache.then(([snap, sellerSnap]) => {
+        const real = {};
+        snap.docs.forEach(d => {
+          real[Number(d.data().id)] = Number(d.data().price);
+        });
+        sellerSnap.docs.forEach(d => {
+          let h = 0;
+          for (const ch of d.id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+          real[1000000000 + (h % 1000000000)] = Number(d.data().price);
+        });
 
       window.absProductsCache.then(snap => {
         const real = {};
