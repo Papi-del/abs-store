@@ -349,6 +349,42 @@ async function loadProductsFromFirestore() {
       return;
     }
     products = loadedProducts.sort((a, b) => a.id - b.id);
+
+    try {
+      const { query, where } = await import(
+        "https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore.js"
+      );
+      const sellerSnap = await getDocs(
+        query(
+          collection(db, "sellerProducts"),
+          where("status", "==", "approved")
+        )
+      );
+      const sellerProducts = sellerSnap.docs.map(d => {
+        const p = d.data();
+        let h = 0;
+        for (const ch of d.id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+        return {
+          id: 1000000000 + (h % 1000000000),
+          name: p.name,
+          cat: p.category,
+          price: Number(p.price),
+          stock: Number(p.stock),
+          icon: "",
+          image: p.image,
+          description: p.description || "",
+          sellerId: p.sellerId,
+          shopName: p.shopName
+        };
+      }).filter(p =>
+        p.name && p.cat && p.image &&
+        Number.isFinite(p.price) && p.stock > 0
+      );
+      products = products.concat(sellerProducts);
+    } catch (error) {
+      console.error("Seller products could not be loaded:", error);
+    }
+
     renderProducts();
     console.log("Products loaded from Firestore:", products.length);
   } catch (error) {
