@@ -1255,11 +1255,6 @@ async function loadOrders() {
           real[1000000000 + (h % 1000000000)] = Number(d.data().price);
         });
 
-      window.absProductsCache.then(snap => {
-        const real = {};
-        snap.docs.forEach(d => {
-          real[Number(d.data().id)] = Number(d.data().price);
-        });
 
         let sum = 0;
         let bad = false;
