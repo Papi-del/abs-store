@@ -1,6 +1,9 @@
 (function () {
   var KEY = "absChatLanguage";
-  var lang = localStorage.getItem(KEY) === "en" ? "en" : "fr";
+    var saved = localStorage.getItem(KEY);
+  var lang = saved === "en" || saved === "fr"
+    ? saved
+    : ((navigator.language || "fr").toLowerCase().indexOf("en") === 0 ? "en" : "fr");
 
   var RAW = {
     "🌍 Langue": "🌍 Language",
