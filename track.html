@@ -117,7 +117,10 @@ const TEXT = {
 
 const ORDER = ["pending", "confirmed", "processing", "dispatched", "delivered"];
 
-let lang = localStorage.getItem("absChatLanguage") === "en" ? "en" : "fr";
+const savedLang = localStorage.getItem("absChatLanguage");
+let lang = savedLang === "en" || savedLang === "fr"
+  ? savedLang
+  : ((navigator.language || "fr").toLowerCase().indexOf("en") === 0 ? "en" : "fr");
 let lastOrder = null;
 
 const $ = id => document.getElementById(id);
