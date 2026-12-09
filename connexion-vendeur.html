@@ -1,248 +1,434 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport"
-        content="width=device-width, initial-scale=1.0">
-  <title>Connexion vendeur | ABS Niger</title>
-
-  <style>
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      background: #0b0b0b;
-      color: white;
-      font-family: Arial, sans-serif;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 20px;
-    }
-
-    .login-box {
-      width: 100%;
-      max-width: 400px;
-      background: #171717;
-      border: 1px solid #d4af37;
-      border-radius: 16px;
-      padding: 30px 22px;
-      text-align: center;
-    }
-
-    h1 { color: #d4af37; }
-
-    .subtitle {
-      color: #ccc;
-      margin-bottom: 28px;
-    }
-
-    label {
-      display: block;
-      text-align: left;
-      margin: 15px 0 7px;
-    }
-
-    input {
-      width: 100%;
-      padding: 13px;
-      border: 1px solid #555;
-      border-radius: 8px;
-      background: #252525;
-      color: white;
-      font-size: 16px;
-    }
-
-    input:focus {
-      outline: 2px solid #d4af37;
-    }
-
-    button {
-      width: 100%;
-      padding: 14px;
-      margin-top: 24px;
-      border: none;
-      border-radius: 8px;
-      background: #d4af37;
-      color: #111;
-      font-size: 16px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    button:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-
-    a { color: #d4af37; }
-
-    .links {
-      margin-top: 24px;
-      line-height: 2;
-    }
-
-    #message {
-      margin-top: 18px;
-      line-height: 1.6;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ABS Boutique</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
+  padding:20px;color:#fff;font-family:Arial,sans-serif;
+  background:radial-gradient(circle at 50% 0%,#2a2410 0%,#0b0b0d 60%);
+}
+.wrap{width:100%;max-width:420px;position:relative}
+.lang{
+  position:absolute;top:-4px;right:0;background:#1b1b20;color:#fff;
+  border:1px solid #3a3a40;border-radius:20px;padding:7px 14px;
+  font-size:13px;cursor:pointer
+}
+.brand{text-align:center;margin:36px 0 22px}
+.logo{font-size:46px;font-weight:900;color:#d4af37;letter-spacing:9px;margin:0 0 14px}
+.welcome{font-family:Georgia,serif;font-style:italic;font-size:32px;margin:0}
+.sub{color:#b9b9bf;margin:8px 0 0;font-size:14px;line-height:1.5}
+.card{
+  background:#151519;border:1px solid #2b2b31;border-radius:22px;
+  padding:20px;box-shadow:0 12px 44px #000a
+}
+.tabs{display:flex;background:#0c0c0f;border-radius:12px;padding:4px;margin-bottom:18px}
+.tab{
+  flex:1;padding:12px;border:0;border-radius:9px;background:transparent;
+  color:#b9b9bf;font-size:15px;font-weight:bold;cursor:pointer
+}
+.tab.active{background:#d4af37;color:#111}
+.field{position:relative;margin:10px 0}
+.field .ic{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:16px;opacity:.7}
+.field input{
+  width:100%;padding:15px 14px 15px 44px;border-radius:12px;border:1px solid #3b3b42;
+  background:#0c0c0f;color:#fff;font-size:16px
+}
+.field input:focus{outline:2px solid #d4af37;border-color:#d4af37}
+.field.pw input{padding-right:80px}
+.toggle{
+  position:absolute;right:6px;top:50%;transform:translateY(-50%);
+  background:none;border:0;color:#d4af37;font-weight:bold;font-size:13px;
+  cursor:pointer;padding:8px
+}
+.row{display:flex;justify-content:space-between;align-items:center;margin:14px 2px 4px;font-size:14px;gap:10px}
+.row label{display:flex;align-items:center;gap:8px;color:#ddd}
+.row input{width:18px;height:18px;accent-color:#d4af37}
+.linkbtn{background:none;border:0;color:#d4af37;font-size:14px;cursor:pointer;padding:0}
+.primary{
+  width:100%;margin-top:18px;padding:16px;border:0;border-radius:12px;
+  background:#d4af37;color:#111;font-size:16px;font-weight:bold;cursor:pointer
+}
+.primary:disabled{opacity:.6;cursor:wait}
+#msg{min-height:22px;margin:16px 0 0;line-height:1.5;font-size:14px;text-align:center}
+.ok{color:#6ee7a0}.err{color:#ff7777}.info{color:#d4af37}
+.foot{text-align:center;margin-top:18px;font-size:14px;color:#b9b9bf;line-height:2.1}
+.foot a,.foot button{color:#d4af37;text-decoration:none;font-weight:bold}
+.hidden{display:none}
+.note{color:#8d8d94;font-size:12px;text-align:center;margin:12px 0 0;line-height:1.5}
+</style>
 </head>
-
 <body>
 
-  <div class="login-box">
-    <h1>🏪 ABS Niger</h1>
-    <p class="subtitle">Espace de connexion vendeur</p>
+<div class="wrap">
+  <button class="lang" id="langBtn" type="button"></button>
 
-    <form id="sellerLoginForm">
-      <label for="email">Adresse e-mail</label>
-      <input
-        type="email"
-        id="email"
-        placeholder="votre@email.com"
-        autocomplete="email"
-        required
-      >
-
-      <label for="password">Mot de passe</label>
-      <input
-        type="password"
-        id="password"
-        placeholder="Votre mot de passe"
-        autocomplete="current-password"
-        required
-      >
-
-      <button type="submit" id="loginBtn">
-        Se connecter
-      </button>
-    </form>
-
-    <p id="message" role="status"></p>
-
-    <div class="links">
-      <p>Vous êtes nouveau vendeur ?</p>
-      <a href="vendeur.html">Devenir vendeur</a>
-      <br>
-      <a href="index.html">← Retour à la boutique</a>
-    </div>
+  <div class="brand">
+    <p class="logo">ABS</p>
+    <h1 class="welcome" id="welcome"></h1>
+    <p class="sub" id="sub"></p>
   </div>
 
-  <script type="module">
-    import { initializeApp } from
-      "https://www.gstatic.com/firebasejs/12.4.0/firebase-app.js";
+  <div class="card">
+    <div class="tabs">
+      <button class="tab active" id="tabLogin" type="button" data-i="tabLogin"></button>
+      <button class="tab" id="tabSignup" type="button" data-i="tabSignup"></button>
+    </div>
 
-    import {
-      getAuth,
-      signInWithEmailAndPassword,
-      signOut
-    } from
-      "https://www.gstatic.com/firebasejs/12.4.0/firebase-auth.js";
+    <form id="loginForm">
+      <div class="field"><span class="ic">✉️</span>
+        <input id="lEmail" type="email" autocomplete="email" data-ph="emailPh" required></div>
 
-    import {
-      getFirestore,
-      doc,
-      getDoc
-    } from
-      "https://www.gstatic.com/firebasejs/12.4.0/firebase-firestore.js";
+      <div class="field pw"><span class="ic">🔒</span>
+        <input id="lPassword" type="password" autocomplete="current-password" data-ph="passwordPh" required>
+        <button class="toggle" type="button" data-target="lPassword"></button></div>
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyAAPTXI1XgocRJtN3FDMUTMwBgiUzG8ymk",
-      authDomain: "abs-boutique.firebaseapp.com",
-      projectId: "abs-boutique",
-      storageBucket: "abs-boutique.firebasestorage.app",
-      messagingSenderId: "935883852934",
-      appId: "1:935883852934:web:7b410699768c024860d507"
-    };
+      <div class="row">
+        <label><input id="remember" type="checkbox" checked><span data-i="remember"></span></label>
+        <button class="linkbtn" id="forgot" type="button" data-i="forgot"></button>
+      </div>
 
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
+      <button class="primary" id="loginBtn" type="submit" data-i="login"></button>
+    </form>
 
-    const form = document.getElementById("sellerLoginForm");
-    const message = document.getElementById("message");
-    const loginBtn = document.getElementById("loginBtn");
+    <form id="signupForm" class="hidden">
+      <div class="field"><span class="ic">🏪</span>
+        <input id="sShop" type="text" maxlength="100" data-ph="shopPh" required></div>
 
-    form.addEventListener("submit", async (event) => {
-      event.preventDefault();
+      <div class="field"><span class="ic">📞</span>
+        <input id="sPhone" type="tel" maxlength="30" autocomplete="tel" data-ph="phonePh" required></div>
 
-      const email = document.getElementById("email").value.trim();
-      const password = document.getElementById("password").value;
+      <div class="field"><span class="ic">✉️</span>
+        <input id="sEmail" type="email" autocomplete="email" data-ph="emailPh" required></div>
 
-      loginBtn.disabled = true;
-      message.style.color = "#d4af37";
-      message.textContent = "Vérification en cours...";
+      <div class="field pw"><span class="ic">🔒</span>
+        <input id="sPassword" type="password" minlength="6" autocomplete="new-password" data-ph="newPasswordPh" required>
+        <button class="toggle" type="button" data-target="sPassword"></button></div>
 
-      try {
-        const result = await signInWithEmailAndPassword(
-          auth, email, password
-        );
+      <button class="primary" id="signupBtn" type="submit" data-i="signup"></button>
+      <p class="note" data-i="reviewNote"></p>
+    </form>
 
-        const uid = result.user.uid;
-        const sellerRef = doc(db, "sellers", uid);
-        const sellerSnap = await getDoc(sellerRef);
+    <p id="msg" role="status"></p>
 
-        if (!sellerSnap.exists()) {
-          await signOut(auth);
-          message.style.color = "#ff7777";
-          message.textContent =
-            "Aucun compte vendeur associé à cet utilisateur.";
-          return;
-        }
+    <div class="foot">
+      <span id="switchText"></span>
+      <button class="linkbtn" id="switchBtn" type="button"></button><br>
+      <a href="index.html" data-i="back"></a>
+    </div>
+  </div>
+</div>
 
-        const seller = sellerSnap.data();
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-app.js";
+import {
+  getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword,
+  sendPasswordResetEmail, setPersistence, browserLocalPersistence,
+  browserSessionPersistence, signOut
+} from "https://www.gstatic.com/firebasejs/13.0.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, serverTimestamp }
+  from "https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore.js";
 
-        if (seller.ownerUid !== uid) {
-          await signOut(auth);
-          message.style.color = "#ff7777";
-          message.textContent =
-            "Le compte vendeur ne correspond pas.";
-          return;
-        }
+const app = initializeApp({
+  apiKey: "AIzaSyAAPTXI1XgocRJtN3FDMUTMwBgiUzG8ymk",
+  authDomain: "abs-boutique.firebaseapp.com",
+  projectId: "abs-boutique",
+  storageBucket: "abs-boutique.firebasestorage.app",
+  messagingSenderId: "935883852934",
+  appId: "1:935883852934:web:7b410699768c024860d507"
+});
+const auth = getAuth(app);
+const db = getFirestore(app);
 
-        if (seller.status === "approved") {
-          message.style.color = "#6ee7a0";
-          message.textContent = "Login successful! Opening your dashboard...";
-window.location.href = "seller-dashboard.html";
-        } else {
-          await signOut(auth);
+const T = {
+  fr: {
+    pageTitle: "Espace vendeur | ABS Boutique",
+    welcomeLogin: "Bon retour.",
+    welcomeSignup: "Vendez avec ABS.",
+    subLogin: "Connectez-vous pour gérer votre boutique.",
+    subSignup: "Créez votre boutique en quelques minutes.",
+    tabLogin: "Connexion",
+    tabSignup: "Inscription",
+    emailPh: "Adresse e-mail",
+    passwordPh: "Mot de passe",
+    newPasswordPh: "Mot de passe (6 caractères minimum)",
+    shopPh: "Nom de votre boutique",
+    phonePh: "Numéro de téléphone",
+    remember: "Rester connecté",
+    forgot: "Mot de passe oublié ?",
+    login: "Se connecter",
+    signup: "Envoyer ma demande",
+    reviewNote: "Votre boutique sera examinée par l'administration ABS avant publication.",
+    show: "Afficher",
+    hide: "Masquer",
+    newHere: "Nouveau sur ABS ?",
+    createAccount: "Créer un compte",
+    haveAccount: "Déjà vendeur ?",
+    goLogin: "Se connecter",
+    back: "← Retour à la boutique",
+    lang: "English",
+    checking: "Vérification en cours...",
+    saving: "Enregistrement en cours...",
+    success: "Connexion réussie ! Ouverture de votre espace...",
+    noSeller: "Aucun compte vendeur associé à cet utilisateur.",
+    mismatch: "Le compte vendeur ne correspond pas.",
+    pending: "Votre demande est en attente d'approbation.",
+    notAuth: "Votre compte vendeur n'est pas autorisé.",
+    badCreds: "E-mail ou mot de passe incorrect.",
+    tooMany: "Trop de tentatives. Réessayez dans quelques minutes.",
+    denied: "Accès refusé. Contactez l'administration ABS.",
+    failed: "Opération impossible. Veuillez réessayer.",
+    enterEmail: "Entrez d'abord votre adresse e-mail.",
+    resetSent: "Si un compte existe avec cet e-mail, un lien de réinitialisation vient d'être envoyé. Vérifiez aussi vos courriers indésirables.",
+    resetFail: "Impossible d'envoyer l'e-mail. Vérifiez l'adresse et réessayez.",
+    signupOk: "Demande envoyée avec succès ! Votre boutique attend l'approbation ABS.",
+    emailUsed: "Cette adresse e-mail est déjà utilisée. Connectez-vous à la place.",
+    weakPw: "Mot de passe trop faible (6 caractères minimum).",
+    badEmail: "Adresse e-mail invalide.",
+    partial: "Votre compte a été créé mais la boutique n'a pas pu être enregistrée. Ne créez pas un deuxième compte : contactez l'administration ABS."
+  },
+  en: {
+    pageTitle: "Seller area | ABS Boutique",
+    welcomeLogin: "Welcome back.",
+    welcomeSignup: "Sell with ABS.",
+    subLogin: "Log in to manage your shop.",
+    subSignup: "Create your shop in a few minutes.",
+    tabLogin: "Log in",
+    tabSignup: "Sign up",
+    emailPh: "Email address",
+    passwordPh: "Password",
+    newPasswordPh: "Password (6 characters minimum)",
+    shopPh: "Your shop name",
+    phonePh: "Phone number",
+    remember: "Keep me signed in",
+    forgot: "Forgot password?",
+    login: "Log in",
+    signup: "Send my application",
+    reviewNote: "Your shop will be reviewed by ABS administration before publication.",
+    show: "Show",
+    hide: "Hide",
+    newHere: "New to ABS?",
+    createAccount: "Create an account",
+    haveAccount: "Already a seller?",
+    goLogin: "Log in",
+    back: "← Back to the shop",
+    lang: "Français",
+    checking: "Checking...",
+    saving: "Saving...",
+    success: "Login successful! Opening your area...",
+    noSeller: "No seller account is linked to this user.",
+    mismatch: "The seller account does not match.",
+    pending: "Your application is waiting for approval.",
+    notAuth: "Your seller account is not authorized.",
+    badCreds: "Incorrect email or password.",
+    tooMany: "Too many attempts. Please try again in a few minutes.",
+    denied: "Access denied. Contact ABS administration.",
+    failed: "Something went wrong. Please try again.",
+    enterEmail: "Please enter your email address first.",
+    resetSent: "If an account exists with this email, a reset link has just been sent. Also check your spam folder.",
+    resetFail: "Could not send the email. Check the address and try again.",
+    signupOk: "Application sent successfully! Your shop is waiting for ABS approval.",
+    emailUsed: "This email is already in use. Please log in instead.",
+    weakPw: "Password too weak (6 characters minimum).",
+    badEmail: "Invalid email address.",
+    partial: "Your account was created but the shop could not be saved. Do not create a second account: contact ABS administration."
+  }
+};
 
-          if (seller.status === "pending") {
-            message.style.color = "#d4af37";
-            message.textContent =
-              "Votre demande est en attente d'approbation.";
-          } else {
-            message.style.color = "#ff7777";
-            message.textContent =
-              "Votre compte vendeur n'est pas autorisé.";
-          }
-        }
+const KEY = "absChatLanguage";
+const savedLang = localStorage.getItem(KEY);
+let lang = savedLang === "en" || savedLang === "fr"
+  ? savedLang
+  : ((navigator.language || "fr").toLowerCase().indexOf("en") === 0 ? "en" : "fr");
 
-      } catch (error) {
-        message.style.color = "#ff7777";
+let mode = location.hash === "#signup" ? "signup" : "login";
+let msgKey = "";
 
-        if (error.code === "permission-denied") {
-          message.textContent =
-            "Accès Firestore refusé. Vérifiez les règles de sécurité.";
-        } else if (
-          error.code === "auth/invalid-credential" ||
-          error.code === "auth/wrong-password" ||
-          error.code === "auth/user-not-found"
-        ) {
-          message.textContent =
-            "E-mail ou mot de passe incorrect.";
-        } else {
-          message.textContent =
-            "Connexion impossible. Veuillez réessayer.";
-        }
-      } finally {
-        loginBtn.disabled = false;
-      }
+const $ = id => document.getElementById(id);
+
+function setMsg(key, type) {
+  msgKey = key || "";
+  const el = $("msg");
+  el.textContent = key ? T[lang][key] : "";
+  el.className = type || "info";
+}
+
+function render() {
+  const t = T[lang];
+  const login = mode === "login";
+
+  document.documentElement.lang = lang;
+  document.title = t.pageTitle;
+
+  document.querySelectorAll("[data-i]").forEach(el => { el.textContent = t[el.dataset.i]; });
+  document.querySelectorAll("[data-ph]").forEach(el => { el.placeholder = t[el.dataset.ph]; });
+
+  $("welcome").textContent = login ? t.welcomeLogin : t.welcomeSignup;
+  $("sub").textContent = login ? t.subLogin : t.subSignup;
+  $("langBtn").textContent = t.lang;
+
+  $("tabLogin").classList.toggle("active", login);
+  $("tabSignup").classList.toggle("active", !login);
+  $("loginForm").classList.toggle("hidden", !login);
+  $("signupForm").classList.toggle("hidden", login);
+
+  $("switchText").textContent = login ? t.newHere : t.haveAccount;
+  $("switchBtn").textContent = login ? t.createAccount : t.goLogin;
+
+  document.querySelectorAll(".toggle").forEach(b => {
+    const f = $(b.dataset.target);
+    b.textContent = f.type === "password" ? t.show : t.hide;
+  });
+
+  if (msgKey) $("msg").textContent = t[msgKey];
+}
+
+function setMode(m) {
+  mode = m;
+  setMsg("");
+  render();
+}
+
+$("tabLogin").addEventListener("click", () => setMode("login"));
+$("tabSignup").addEventListener("click", () => setMode("signup"));
+$("switchBtn").addEventListener("click", () => setMode(mode === "login" ? "signup" : "login"));
+
+$("langBtn").addEventListener("click", () => {
+  lang = lang === "en" ? "fr" : "en";
+  localStorage.setItem(KEY, lang);
+  render();
+});
+
+document.querySelectorAll(".toggle").forEach(b => {
+  b.addEventListener("click", () => {
+    const f = $(b.dataset.target);
+    f.type = f.type === "password" ? "text" : "password";
+    render();
+  });
+});
+
+$("forgot").addEventListener("click", async () => {
+  const email = $("lEmail").value.trim();
+  if (!email) { setMsg("enterEmail", "err"); return; }
+  try {
+    await sendPasswordResetEmail(auth, email);
+    setMsg("resetSent", "ok");
+  } catch (error) {
+    console.error(error);
+    setMsg("resetFail", "err");
+  }
+});
+
+$("loginForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const email = $("lEmail").value.trim();
+  const password = $("lPassword").value;
+  const button = $("loginBtn");
+
+  button.disabled = true;
+  setMsg("checking", "info");
+
+  try {
+    await setPersistence(
+      auth,
+      $("remember").checked ? browserLocalPersistence : browserSessionPersistence
+    );
+
+    const result = await signInWithEmailAndPassword(auth, email, password);
+    const uid = result.user.uid;
+    const sellerSnap = await getDoc(doc(db, "sellers", uid));
+
+    if (!sellerSnap.exists()) {
+      await signOut(auth);
+      setMsg("noSeller", "err");
+      return;
+    }
+
+    const seller = sellerSnap.data();
+
+    if (seller.ownerUid !== uid) {
+      await signOut(auth);
+      setMsg("mismatch", "err");
+      return;
+    }
+
+    if (seller.status === "approved") {
+      setMsg("success", "ok");
+      window.location.href = "seller-dashboard.html";
+      return;
+    }
+
+    await signOut(auth);
+    setMsg(
+      seller.status === "pending" ? "pending" : "notAuth",
+      seller.status === "pending" ? "info" : "err"
+    );
+
+  } catch (error) {
+    console.error(error);
+    if (error.code === "permission-denied") setMsg("denied", "err");
+    else if (error.code === "auth/too-many-requests") setMsg("tooMany", "err");
+    else if (
+      error.code === "auth/invalid-credential" ||
+      error.code === "auth/wrong-password" ||
+      error.code === "auth/user-not-found"
+    ) setMsg("badCreds", "err");
+    else setMsg("failed", "err");
+  } finally {
+    button.disabled = false;
+  }
+});
+
+$("signupForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const shopName = $("sShop").value.trim();
+  const phone = $("sPhone").value.trim();
+  const email = $("sEmail").value.trim();
+  const password = $("sPassword").value;
+  const button = $("signupBtn");
+
+  if (!shopName || !phone) { setMsg("failed", "err"); return; }
+
+  button.disabled = true;
+  setMsg("saving", "info");
+
+  let credential = null;
+
+  try {
+    credential = await createUserWithEmailAndPassword(auth, email, password);
+
+    await setDoc(doc(db, "sellers", credential.user.uid), {
+      ownerUid: credential.user.uid,
+      shopName: shopName,
+      phone: phone,
+      status: "pending",
+      createdAt: serverTimestamp()
     });
-  </script>
 
+    await signOut(auth);
+    $("signupForm").reset();
+    mode = "login";
+    render();
+    setMsg("signupOk", "ok");
+
+  } catch (error) {
+    console.error(error);
+    if (credential) setMsg("partial", "err");
+    else if (error.code === "auth/email-already-in-use") setMsg("emailUsed", "err");
+    else if (error.code === "auth/weak-password") setMsg("weakPw", "err");
+    else if (error.code === "auth/invalid-email") setMsg("badEmail", "err");
+    else setMsg("failed", "err");
+  } finally {
+    button.disabled = false;
+  }
+});
+
+render();
+</script>
 </body>
 </html>
