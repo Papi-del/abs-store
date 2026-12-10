@@ -473,12 +473,13 @@ document.querySelector("#orderForm").addEventListener("submit", async e => {
   const items = cart.map(item => {
     const product = products.find(p => p.id === item.id);
 
-    return product ? {
+        return product ? {
       productId: product.id,
       name: product.name,
       category: product.cat,
       price: product.price,
-      quantity: item.qty
+      quantity: item.qty,
+      sellerId: product.sellerId || null
     } : null;
   }).filter(Boolean);
 
