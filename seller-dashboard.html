@@ -88,9 +88,10 @@
     <div id="productList"></div>
   </div>
 
-  <div class="card">
+    <div class="card">
     <h2>Mes commandes</h2>
-    <p>La gestion des commandes sera disponible prochainement.</p>
+    <p id="ordersCount" class="small"></p>
+    <div id="ordersList"></div>
   </div>
 
 </main>
@@ -350,6 +351,189 @@
       afficherMessage("La déconnexion a échoué. Veuillez réessayer.");
       logoutBtn.disabled = false;
     }
+  });
+</script>
+
+<script type="module">
+  import { getApp } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-app.js";
+  import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-auth.js";
+  import { getFirestore, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore.js";
+
+  const app = getApp();
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  const TX = {
+    fr: {
+      loading: "Chargement...",
+      error: "Impossible de charger vos commandes.",
+      none: "Aucune commande pour le moment.",
+      orders: "commande(s)",
+      customer: "Client",
+      phone: "Téléphone",
+      city: "Ville",
+      address: "Adresse",
+      payment: "Paiement",
+      delivery: "Livraison",
+      items: "Vos articles",
+      total: "Total de vos articles",
+      status: {
+        pending: "En attente",
+        confirmed: "Confirmée",
+        processing: "En préparation",
+        dispatched: "Expédiée",
+        delivered: "Livrée",
+        cancelled: "Annulée"
+      }
+    },
+    en: {
+      loading: "Loading...",
+      error: "Could not load your orders.",
+      none: "No orders yet.",
+      orders: "order(s)",
+      customer: "Customer",
+      phone: "Phone",
+      city: "City",
+      address: "Address",
+      payment: "Payment",
+      delivery: "Delivery",
+      items: "Your items",
+      total: "Total of your items",
+      status: {
+        pending: "Pending",
+        confirmed: "Confirmed",
+        processing: "Being prepared",
+        dispatched: "Dispatched",
+        delivered: "Delivered",
+        cancelled: "Cancelled"
+      }
+    }
+  };
+
+  let myUid = null;
+  let rows = null;
+  let failed = false;
+
+  function getLang() {
+    const s = localStorage.getItem("absChatLanguage");
+    if (s === "en" || s === "fr") return s;
+    return (navigator.language || "fr").toLowerCase().indexOf("en") === 0 ? "en" : "fr";
+  }
+
+  function line(label, value) {
+    const p = document.createElement("p");
+    p.className = "small";
+    p.textContent = label + " : " + value;
+    return p;
+  }
+
+  function render() {
+    const list = document.getElementById("ordersList");
+    const count = document.getElementById("ordersCount");
+    if (!list || !count) return;
+
+    const lang = getLang();
+    const t = TX[lang];
+
+    list.replaceChildren();
+
+    if (failed) { count.textContent = t.error; return; }
+    if (!rows) { count.textContent = t.loading; return; }
+    if (!rows.length) { count.textContent = t.none; return; }
+
+    count.textContent = rows.length + " " + t.orders;
+
+    rows.forEach(o => {
+      const mine = (o.items || []).filter(i => i.sellerId === myUid);
+
+      const box = document.createElement("div");
+      box.className = "product";
+      box.style.display = "block";
+
+      const head = document.createElement("strong");
+      head.textContent = o.orderNumber || "ABS";
+
+      const date = o.createdAt && o.createdAt.toDate
+        ? o.createdAt.toDate().toLocaleString(lang === "fr" ? "fr-FR" : "en-GB")
+        : "";
+
+      const badge = document.createElement("span");
+      const st = t.status[o.status] ? o.status : "pending";
+      badge.className = "badge " + (st === "pending" ? "pending" : st === "cancelled" ? "rejected" : "approved");
+      badge.textContent = t.status[st];
+      badge.style.marginLeft = "8px";
+
+      const top = document.createElement("p");
+      top.className = "small";
+      top.textContent = date;
+
+      box.append(head, badge, top);
+      box.append(line(t.customer, o.customerName || ""));
+      box.append(line(t.phone, o.phone || ""));
+      box.append(line(t.city, o.city || ""));
+      box.append(line(t.address, o.address || ""));
+      box.append(line(t.payment, o.paymentMethod || ""));
+      box.append(line(t.delivery, o.deliveryMethod || ""));
+
+      const itemsTitle = document.createElement("p");
+      itemsTitle.textContent = t.items + " :";
+      itemsTitle.style.marginBottom = "4px";
+      box.append(itemsTitle);
+
+      let sum = 0;
+      mine.forEach(i => {
+        const q = Number(i.quantity || 1);
+        const price = Number(i.price || 0);
+        sum += q * price;
+        const p = document.createElement("p");
+        p.className = "small";
+        p.style.margin = "2px 0";
+        p.textContent = q + " × " + (i.name || "") + " — " + (q * price).toLocaleString("fr-FR") + " FCFA";
+        box.append(p);
+      });
+
+      const total = document.createElement("p");
+      total.style.cssText = "font-weight:bold;color:#d4af37";
+      total.textContent = t.total + " : " + sum.toLocaleString("fr-FR") + " FCFA";
+      box.append(total);
+
+      list.append(box);
+    });
+  }
+
+  onAuthStateChanged(auth, async user => {
+    rows = null;
+    failed = false;
+
+    if (!user) {
+      myUid = null;
+      render();
+      return;
+    }
+
+    myUid = user.uid;
+    render();
+
+    try {
+      const snap = await getDocs(
+        query(collection(db, "orders"), where("sellerIds", "array-contains", user.uid))
+      );
+      rows = snap.docs
+        .map(d => ({ id: d.id, ...d.data() }))
+        .sort((a, b) =>
+          ((b.createdAt && b.createdAt.toMillis && b.createdAt.toMillis()) || 0) -
+          ((a.createdAt && a.createdAt.toMillis && a.createdAt.toMillis()) || 0)
+        );
+    } catch (error) {
+      console.error(error);
+      failed = true;
+    }
+
+    render();
+  });
+
+  document.addEventListener("click", e => {
+    if (e.target && e.target.id === "sellerLangBtn") setTimeout(render, 150);
   });
 </script>
 
