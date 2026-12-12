@@ -504,8 +504,9 @@ document.querySelector("#orderForm").addEventListener("submit", async e => {
     subtotal: subtotal,
     deliveryFee: deliveryFee,
     total: subtotal + deliveryFee,
-    status: "pending",
-    createdAt: serverTimestamp()
+        status: "pending",
+    createdAt: serverTimestamp(),
+    sellerIds: [...new Set(items.map(i => i.sellerId).filter(Boolean))]
   };
 
   if (!orderData.customerName || !orderData.phone ||
