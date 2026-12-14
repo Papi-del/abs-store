@@ -258,6 +258,14 @@ body.light-mode .abs-bot {
 <form id="orderForm">
 <label>Nom complet<input name="name" required placeholder="Votre nom"></label>
 <label>Téléphone<input name="phone" required placeholder="70 XX XX XX"></label>
+<label>E-mail (facultatif)
+  <input
+    type="email"
+    name="email"
+    placeholder="Votre adresse e-mail"
+    autocomplete="email"
+  >
+</label>
 <label>Ville<select name="city" required><option value="">Choisir</option><option>Niamey</option><option>Maradi</option><option>Zinder</option><option>Agadez</option><option>Tahoua</option><option>Dosso</option><option>Diffa</option><option>Tillabéri</option><option>Autre ville</option></select></label>
 <label>Quartier / adresse<textarea name="address" required placeholder="Quartier, rue ou repère"></textarea></label>
 <label>Paiement<select name="payment" required><option value="">Choisir</option><option>Paiement à la livraison</option><option>Paiement mobile</option><option>Autre</option></select></label>
