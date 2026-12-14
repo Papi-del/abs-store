@@ -1304,11 +1304,17 @@ async function loadOrders() {
         saveStatus.disabled = true;
         try {
           await updateDoc(
-            doc(db, "orders", order.trackingId),
-            { status: select.value }
-          );
-          message("Statut de la commande mis à jour.");
-          await loadOrders();
+  doc(db, "orders", order.trackingId),
+  { status: select.value }
+);
+
+await updateDoc(
+  doc(db, "orderTracking", order.trackingId),
+  { status: select.value }
+);
+
+message("Statut de la commande mis à jour.");
+await loadOrders();
         } catch (error) {
           message("Erreur : " + error.message);
           saveStatus.disabled = false;
