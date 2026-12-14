@@ -218,7 +218,7 @@ async function track(code) {
   msg.textContent = t.searching;
 
   try {
-    const snap = await getDoc(doc(db, "orders", clean));
+        const snap = await getDoc(doc(db, "orderTracking", clean));
     if (!snap.exists()) {
       msg.textContent = t.notFound;
       return;
