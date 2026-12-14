@@ -530,10 +530,32 @@ email: String(f.get("email") || "").trim(),
   try {
     if (submitButton) submitButton.disabled = true;
 
-    const orderRef = await addDoc(
-      collection(db, "orders"),
-      orderData
+        const fs = await import(
+      "https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore.js"
     );
+
+    const orderRef = fs.doc(fs.collection(db, "orders"));
+    const trackingRef = fs.doc(db, "orderTracking", orderRef.id);
+
+    const batch = fs.writeBatch(db);
+
+    batch.set(orderRef, orderData);
+
+    batch.set(trackingRef, {
+      orderNumber: orderData.orderNumber,
+      city: orderData.city,
+      items: orderData.items.map(i => ({
+        productId: i.productId,
+        name: i.name,
+        price: i.price,
+        quantity: i.quantity
+      })),
+      total: orderData.total,
+      status: "pending",
+      createdAt: serverTimestamp()
+    });
+
+    await batch.commit();
 
         alert(
       "Votre commande ABS a bien été reçue !\n\n" +
