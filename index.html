@@ -503,6 +503,7 @@ document.querySelector("#orderForm").addEventListener("submit", async e => {
   const orderData = {
     orderNumber: orderNumber,
     customerName: String(f.get("name") || "").trim(),
+email: String(f.get("email") || "").trim(),
     phone: String(f.get("phone") || "").trim(),
     city: city,
     address: String(f.get("address") || "").trim(),
