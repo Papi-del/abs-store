@@ -1303,17 +1303,29 @@ async function loadOrders() {
       saveStatus.addEventListener("click", async () => {
         saveStatus.disabled = true;
         try {
-          await updateDoc(
-  doc(db, "orders", order.trackingId),
-  { status: select.value }
-);
+                    await updateDoc(
+            doc(db, "orders", order.trackingId),
+            { status: select.value }
+          );
 
-await updateDoc(
-  doc(db, "orderTracking", order.trackingId),
-  { status: select.value }
-);
+          await setDoc(
+            doc(db, "orderTracking", order.trackingId),
+            {
+              orderNumber: order.orderNumber || "",
+              city: order.city || "",
+              items: (order.items || []).map(i => ({
+                productId: i.productId ?? null,
+                name: i.name || "",
+                price: Number(i.price || 0),
+                quantity: Number(i.quantity || 1)
+              })),
+              total: Number(order.total || 0),
+              status: select.value,
+              createdAt: order.createdAt || null
+            }
+          );
 
-message("Statut de la commande mis à jour.");
+          message("Statut de la commande mis à jour.");
 await loadOrders();
         } catch (error) {
           message("Erreur : " + error.message);
