@@ -140,7 +140,30 @@
             : "I couldn't find a matching product. Try another search term."
         );
       }
-
+      // How to place an order
+      if (this.matches(query, [
+        "how can i place an order",
+        "how do i place an order",
+        "how to place an order",
+        "how can i order",
+        "how do i order",
+        "how to order",
+        "how can i buy",
+        "how do i buy",
+        "place an order",
+        "make an order",
+        "how does checkout work",
+        "passer une commande",
+        "comment commander",
+        "comment passer une commande",
+        "comment acheter"
+      ])) {
+        return this.response(
+          this.language === "fr"
+            ? "Pour commander, ajoutez les produits à votre panier, remplissez le formulaire de commande et confirmez votre commande via WhatsApp."
+            : "To place an order, add your products to the cart, complete the checkout form and confirm your order through WhatsApp."
+        );
+      }
       // Order tracking handoff
       if (this.matches(query, [
         "track my order",
