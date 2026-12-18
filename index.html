@@ -432,7 +432,10 @@ function showProduct(id) {
     detailImage.removeAttribute("src");
     detailImage.alt = "Image indisponible : " + p.name;
   };
-  document.querySelector("#detailCategory").textContent = p.cat;
+    const shopName = p.shopName ? String(p.shopName) : "";
+  const sellerLabel = localStorage.getItem("absChatLanguage") === "en" ? "Seller" : "Vendeur";
+  document.querySelector("#detailCategory").textContent =
+    p.cat + (shopName ? " · " + sellerLabel + " : " + shopName : "");
   document.querySelector("#detailName").textContent = p.name;
   document.querySelector("#detailPrice").textContent = money(p.price) + " FCFA";
   document.querySelector("#detailDescription").textContent = p.description || "Découvrez ce produit de notre collection ABS.";
