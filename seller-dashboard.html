@@ -539,6 +539,263 @@
   });
 </script>
 
+<script type="module">
+  import { getApp } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-app.js";
+  import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-auth.js";
+  import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore.js";
+
+  const app = getApp();
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  const CLOUD_NAME = "llyzxrbi";
+  const UPLOAD_PRESET = "abs_boutique_products";
+
+  const TP = {
+    fr: {
+      title: "Mon profil public",
+      hint: "Les clients voient ces informations sur votre page vendeur. Votre téléphone et votre e-mail ne sont jamais affichés.",
+      logoLabel: "Logo ou photo de profil (JPG, PNG ou WebP, max 5 Mo)",
+      descLabel: "Présentation de votre boutique",
+      descPh: "Décrivez votre boutique en quelques phrases",
+      cityLabel: "Ville",
+      cityPh: "Ex. Niamey",
+      save: "Enregistrer le profil",
+      uploading: "📸 Envoi du logo en cours...",
+      saving: "Enregistrement...",
+      saved: "Profil enregistré.",
+      error: "Impossible d'enregistrer le profil. Réessayez.",
+      badType: "Choisissez une image JPG, PNG ou WebP.",
+      tooBig: "L'image ne doit pas dépasser 5 Mo.",
+      uploadFail: "Échec de l'envoi de l'image."
+    },
+    en: {
+      title: "My public profile",
+      hint: "Customers see this information on your seller page. Your phone number and email are never shown.",
+      logoLabel: "Logo or profile picture (JPG, PNG or WebP, max 5 MB)",
+      descLabel: "About your shop",
+      descPh: "Describe your shop in a few sentences",
+      cityLabel: "City",
+      cityPh: "E.g. Niamey",
+      save: "Save profile",
+      uploading: "📸 Uploading logo...",
+      saving: "Saving...",
+      saved: "Profile saved.",
+      error: "Could not save the profile. Please try again.",
+      badType: "Choose a JPG, PNG or WebP image.",
+      tooBig: "The image must not exceed 5 MB.",
+      uploadFail: "Image upload failed."
+    }
+  };
+
+  let me = null;
+  let draft = { description: "", city: "", logo: "" };
+  let statusKey = "";
+  let busy = false;
+
+  function getLang() {
+    const s = localStorage.getItem("absChatLanguage");
+    if (s === "en" || s === "fr") return s;
+    return (navigator.language || "fr").toLowerCase().indexOf("en") === 0 ? "en" : "fr";
+  }
+
+  async function uploadLogo(file) {
+    const t = TP[getLang()];
+    const allowed = ["image/jpeg", "image/png", "image/webp"];
+    if (!allowed.includes(file.type)) throw new Error(t.badType);
+    if (file.size > 5 * 1024 * 1024) throw new Error(t.tooBig);
+
+    const data = new FormData();
+    data.append("file", file);
+    data.append("upload_preset", UPLOAD_PRESET);
+
+    const response = await fetch(
+      "https://api.cloudinary.com/v1_1/" + CLOUD_NAME + "/image/upload",
+      { method: "POST", body: data }
+    );
+    const result = await response.json();
+
+    if (!response.ok || !result.secure_url) throw new Error(t.uploadFail);
+    return result.secure_url;
+  }
+
+  function setMessage(key, plainText) {
+    statusKey = key || "";
+    const p = document.getElementById("pfMsg");
+    if (p) p.textContent = plainText || (key ? TP[getLang()][key] : "");
+  }
+
+  function render() {
+    const box = document.getElementById("profileCard");
+    if (!box || !me) return;
+
+    const t = TP[getLang()];
+
+    const oldDesc = document.getElementById("pfDesc");
+    const oldCity = document.getElementById("pfCity");
+    if (oldDesc) draft.description = oldDesc.value;
+    if (oldCity) draft.city = oldCity.value;
+
+    box.replaceChildren();
+    box.classList.remove("hidden");
+
+    const title = document.createElement("h2");
+    title.textContent = t.title;
+
+    const hint = document.createElement("p");
+    hint.className = "small";
+    hint.textContent = t.hint;
+
+    box.append(title, hint);
+
+    if (draft.logo) {
+      const img = document.createElement("img");
+      img.src = draft.logo;
+      img.alt = me.shopName;
+      img.style.cssText = "width:90px;height:90px;object-fit:cover;border-radius:50%;border:2px solid #d4af37;display:block;margin:10px 0;background:#000";
+      box.append(img);
+    }
+
+    const form = document.createElement("form");
+    form.id = "pfForm";
+
+    const logoLabel = document.createElement("label");
+    logoLabel.className = "small";
+    logoLabel.textContent = t.logoLabel;
+
+    const file = document.createElement("input");
+    file.type = "file";
+    file.id = "pfLogo";
+    file.accept = "image/*";
+
+    const descLabel = document.createElement("label");
+    descLabel.className = "small";
+    descLabel.textContent = t.descLabel;
+
+    const desc = document.createElement("textarea");
+    desc.id = "pfDesc";
+    desc.maxLength = 500;
+    desc.rows = 4;
+    desc.placeholder = t.descPh;
+    desc.value = draft.description;
+
+    const cityLabel = document.createElement("label");
+    cityLabel.className = "small";
+    cityLabel.textContent = t.cityLabel;
+
+    const city = document.createElement("input");
+    city.id = "pfCity";
+    city.type = "text";
+    city.maxLength = 60;
+    city.placeholder = t.cityPh;
+    city.value = draft.city;
+
+    const save = document.createElement("button");
+    save.type = "submit";
+    save.id = "pfSave";
+    save.textContent = t.save;
+
+    form.append(logoLabel, file, descLabel, desc, cityLabel, city, save);
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      saveProfile();
+    });
+
+    const msg = document.createElement("p");
+    msg.id = "pfMsg";
+    msg.setAttribute("role", "status");
+
+    box.append(form, msg);
+
+    if (statusKey) setMessage(statusKey);
+  }
+
+  async function saveProfile() {
+    if (busy || !me) return;
+    busy = true;
+
+    const t = TP[getLang()];
+    const save = document.getElementById("pfSave");
+    if (save) save.disabled = true;
+
+    try {
+      let logo = draft.logo || "";
+      const fileInput = document.getElementById("pfLogo");
+      const file = fileInput && fileInput.files[0];
+
+      if (file) {
+        setMessage("uploading");
+        logo = await uploadLogo(file);
+      }
+
+      setMessage("saving");
+
+      const description = document.getElementById("pfDesc").value.trim();
+      const city = document.getElementById("pfCity").value.trim();
+
+      const data = {
+        shopName: me.shopName,
+        description: description,
+        city: city,
+        updatedAt: serverTimestamp()
+      };
+      if (logo) data.logo = logo;
+
+      await setDoc(doc(db, "sellerProfiles", me.uid), data);
+
+      draft = { description: description, city: city, logo: logo };
+      statusKey = "saved";
+      render();
+    } catch (error) {
+      console.error(error);
+      const known = [t.badType, t.tooBig, t.uploadFail];
+      if (known.indexOf(error.message) !== -1) setMessage("", error.message);
+      else setMessage("error");
+    } finally {
+      busy = false;
+      const again = document.getElementById("pfSave");
+      if (again) again.disabled = false;
+    }
+  }
+
+  onAuthStateChanged(auth, async user => {
+    me = null;
+    const box = document.getElementById("profileCard");
+    if (box) { box.classList.add("hidden"); box.replaceChildren(); }
+    if (!user) return;
+
+    try {
+      const sellerSnap = await getDoc(doc(db, "sellers", user.uid));
+      if (!sellerSnap.exists()) return;
+
+      const seller = sellerSnap.data();
+      if (seller.status !== "approved" || !seller.shopName) return;
+
+      me = { uid: user.uid, shopName: seller.shopName };
+
+      const profSnap = await getDoc(doc(db, "sellerProfiles", user.uid));
+      if (profSnap.exists()) {
+        const p = profSnap.data();
+        draft = {
+          description: p.description || "",
+          city: p.city || "",
+          logo: p.logo || ""
+        };
+      } else {
+        draft = { description: "", city: "", logo: "" };
+      }
+
+      render();
+    } catch (error) {
+      console.error(error);
+    }
+  });
+
+  document.addEventListener("click", e => {
+    if (e.target && e.target.id === "sellerLangBtn") setTimeout(render, 150);
+  });
+</script>
+
 <script src="seller-lang.js"></script>
 </body>
 </html>
