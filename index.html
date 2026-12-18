@@ -402,15 +402,18 @@ async function loadProductsFromFirestore() {
 }
 
 function renderProducts(list = products) {
+  const safe = v => String(v == null ? "" : v).replace(/[&<>"']/g, ch => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[ch]));
   const container = document.querySelector("#products");
   container.innerHTML = list.map(p => `
     <div class="card">
       <div class="photo" onclick="showProduct(${Number(p.id)})">
-        <img src="${getProductImage(p.image)}" alt="${String(p.name).replace(/"/g, "&quot;")}" loading="lazy">
+        <img src="${safe(getProductImage(p.image))}" alt="${safe(p.name)}" loading="lazy">
       </div>
       <div class="info">
-        <div class="cat">${p.cat}</div>
-        <h3>${p.name}</h3>
+        <div class="cat">${safe(p.cat)}</div>
+        <h3>${safe(p.name)}</h3>
         <div class="price">${money(p.price)} FCFA</div>
         <button class="add" onclick="add(${Number(p.id)})">Ajouter au panier</button>
       </div>
