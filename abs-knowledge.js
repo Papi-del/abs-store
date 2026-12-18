@@ -300,10 +300,10 @@
           ["payout", "payouts", "get paid", "seller earnings", "revenus vendeur", "paiement vendeur"],
           "Seller payouts and financial reports are planned but not available yet.",
           "Les versements aux vendeurs et les rapports financiers sont prévus mais pas encore disponibles."),
-        E("sold-by",
+                E("sold-by",
           ["sold by", "shop name", "seller name", "vendu par", "nom de la boutique"],
-          "Each product shows Sold by followed by the seller's shop name. Products that belong to ABS itself show ABS.",
-          "Chaque produit affiche Vendu par suivi du nom de la boutique du vendeur. Les produits d'ABS affichent ABS.")
+          "Products from independent sellers show the seller's shop name when you open the product. ABS's own products have no seller line.",
+          "Les produits des vendeurs indépendants affichent le nom de leur boutique lorsque vous ouvrez le produit. Les produits d'ABS n'ont pas de ligne vendeur.")
       ]);
 
       this.registerModule("delivery", [
