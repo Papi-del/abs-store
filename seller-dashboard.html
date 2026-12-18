@@ -646,7 +646,16 @@
     hint.className = "small";
     hint.textContent = t.hint;
 
-    box.append(title, hint);
+        const pageLink = document.createElement("a");
+    pageLink.href = "seller.html?id=" + encodeURIComponent(me.uid);
+    pageLink.target = "_blank";
+    pageLink.rel = "noopener";
+    pageLink.textContent = getLang() === "en"
+      ? "🔗 View my public shop page"
+      : "🔗 Voir ma page boutique publique";
+    pageLink.style.cssText = "display:inline-block;margin:6px 0 10px;color:#d4af37;font-weight:bold";
+
+    box.append(title, hint, pageLink);
 
     if (draft.logo) {
       const img = document.createElement("img");
