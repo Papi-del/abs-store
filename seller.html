@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ABS</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b0b0d;color:#fff;font-family:Arial,sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:#0b0b0dec;border-bottom:1px solid #29292e}
+.logo{font-size:26px;font-weight:900;color:#d4af37;letter-spacing:3px;text-decoration:none}
+.lang{background:#1b1b20;color:#fff;border:1px solid #3a3a40;border-radius:20px;padding:8px 14px;font-size:13px;cursor:pointer}
+main{max-width:1000px;margin:auto;padding:20px 16px 50px}
+.profile{display:flex;gap:18px;align-items:center;background:#151519;border:1px solid #2b2b31;border-radius:16px;padding:20px;margin-bottom:22px;flex-wrap:wrap}
+.avatar{width:96px;height:96px;border-radius:50%;object-fit:cover;border:2px solid #d4af37;background:#000;flex-shrink:0}
+.avatar-fallback{width:96px;height:96px;border-radius:50%;border:2px solid #d4af37;background:#101014;color:#d4af37;display:flex;align-items:center;justify-content:center;font-size:38px;font-weight:900;flex-shrink:0}
+.info{flex:1;min-width:200px}
+.info h1{margin:0 0 6px;font-size:24px;color:#d4af37}
+.city{color:#b9b9bf;font-size:14px;margin:0 0 8px}
+.about{margin:0;line-height:1.6;color:#ddd;font-size:15px;white-space:pre-line}
+h2{color:#d4af37;margin:0 0 6px}
+.count{color:#b9b9bf;font-size:14px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+.card{display:block;background:#151519;border:1px solid #2b2b31;border-radius:14px;overflow:hidden;color:#fff;text-decoration:none}
+.photo{height:160px;background:#111;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.photo img{width:100%;height:100%;object-fit:contain}
+.body{padding:12px}
+.cat{color:#b9b9bf;font-size:12px}
+.name{margin:5px 0;font-size:15px;line-height:1.3}
+.price{color:#d4af37;font-weight:800;font-size:17px}
+#msg{text-align:center;color:#b9b9bf;padding:30px 10px;line-height:1.6}
+.back{display:inline-block;margin-top:24px;color:#d4af37;text-decoration:none;font-weight:bold}
+</style>
+</head>
+<body>
+
+<header>
+  <a class="logo" href="index.html">ABS</a>
+  <button class="lang" id="langBtn" type="button"></button>
+</header>
+
+<main>
+  <p id="msg" role="status"></p>
+
+  <section class="profile" id="profile" hidden>
+    <div id="avatarBox"></div>
+    <div class="info">
+      <h1 id="shopName"></h1>
+      <p class="city" id="shopCity"></p>
+      <p class="about" id="shopAbout"></p>
+    </div>
+  </section>
+
+  <section id="productsSection" hidden>
+    <h2 id="productsTitle"></h2>
+    <p class="count" id="productsCount"></p>
+    <div class="grid" id="productsGrid"></div>
+  </section>
+
+  <a class="back" href="index.html" id="backLink"></a>
+</main>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-app.js";
+import { getFirestore, doc, getDoc, getDocs, collection, query, where } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore.js";
+
+const app = initializeApp({
+  apiKey: "AIzaSyAAPTXI1XgocRJtN3FDMUTMwBgiUzG8ymk",
+  authDomain: "abs-boutique.firebaseapp.com",
+  projectId: "abs-boutique",
+  storageBucket: "abs-boutique.firebasestorage.app",
+  messagingSenderId: "935883852934",
+  appId: "1:935883852934:web:7b410699768c024860d507"
+});
+const db = getFirestore(app);
+
+const T = {
+  fr: {
+    title: "Boutique vendeur | ABS",
+    lang: "English",
+    loading: "Chargement...",
+    notFound: "Cette boutique est introuvable.",
+    error: "Impossible de charger la boutique. Réessayez plus tard.",
+    products: "Produits",
+    count: n => n + " produit(s)",
+    none: "Cette boutique n'a pas encore de produit disponible.",
+    back: "← Retour à la boutique",
+    noAbout: "Cette boutique n'a pas encore de présentation."
+  },
+  en: {
+    title: "Seller shop | ABS",
+    lang: "Français",
+    loading: "Loading...",
+    notFound: "This shop could not be found.",
+    error: "Could not load the shop. Please try again later.",
+    products: "Products",
+    count: n => n + " product(s)",
+    none: "This shop has no available products yet.",
+    back: "← Back to the shop",
+    noAbout: "This shop has no description yet."
+  }
+};
+
+const KEY = "absChatLanguage";
+const saved = localStorage.getItem(KEY);
+let lang = saved === "en" || saved === "fr"
+  ? saved
+  : ((navigator.language || "fr").toLowerCase().indexOf("en") === 0 ? "en" : "fr");
+
+const $ = id => document.getElementById(id);
+const money = n => Number(n || 0).toLocaleString("fr-FR");
+const isHttps = u => typeof u === "string" && /^https:\/\//i.test(u);
+
+let state = null;
+let failure = "";
+
+function render() {
+  const t = T[lang];
+  document.documentElement.lang = lang;
+  document.title = t.title;
+  $("langBtn").textContent = t.lang;
+  $("backLink").textContent = t.back;
+
+  if (failure) {
+    $("msg").textContent = t[failure];
+    $("msg").hidden = false;
+    $("profile").hidden = true;
+    $("productsSection").hidden = true;
+    return;
+  }
+
+  if (!state) {
+    $("msg").textContent = t.loading;
+    $("msg").hidden = false;
+    return;
+  }
+
+  $("msg").hidden = true;
+  $("profile").hidden = false;
+
+  $("shopName").textContent = state.shopName;
+  $("shopCity").textContent = state.city ? "📍 " + state.city : "";
+  $("shopAbout").textContent = state.description || t.noAbout;
+
+  const avatarBox = $("avatarBox");
+  avatarBox.replaceChildren();
+  if (isHttps(state.logo)) {
+    const img = document.createElement("img");
+    img.className = "avatar";
+    img.src = state.logo;
+    img.alt = state.shopName;
+    avatarBox.append(img);
+  } else {
+    const fb = document.createElement("div");
+    fb.className = "avatar-fallback";
+    fb.textContent = state.shopName.charAt(0).toUpperCase();
+    avatarBox.append(fb);
+  }
+
+  $("productsSection").hidden = false;
+  $("productsTitle").textContent = t.products;
+  $("productsCount").textContent = state.products.length ? t.count(state.products.length) : t.none;
+
+  const grid = $("productsGrid");
+  grid.replaceChildren();
+
+  state.products.forEach(p => {
+    const a = document.createElement("a");
+    a.className = "card";
+    a.href = "index.html#shop";
+
+    const photo = document.createElement("div");
+    photo.className = "photo";
+    if (isHttps(p.image)) {
+      const img = document.createElement("img");
+      img.src = p.image;
+      img.alt = p.name;
+      img.loading = "lazy";
+      photo.append(img);
+    }
+
+    const body = document.createElement("div");
+    body.className = "body";
+
+    const cat = document.createElement("div");
+    cat.className = "cat";
+    cat.textContent = p.category;
+
+    const name = document.createElement("div");
+    name.className = "name";
+    name.textContent = p.name;
+
+    const price = document.createElement("div");
+    price.className = "price";
+    price.textContent = money(p.price) + " FCFA";
+
+    body.append(cat, name, price);
+    a.append(photo, body);
+    grid.append(a);
+  });
+}
+
+$("langBtn").addEventListener("click", () => {
+  lang = lang === "en" ? "fr" : "en";
+  localStorage.setItem(KEY, lang);
+  render();
+});
+
+async function load() {
+  const id = new URLSearchParams(location.search).get("id") || "";
+
+  if (!/^[A-Za-z0-9]{10,40}$/.test(id)) {
+    failure = "notFound";
+    render();
+    return;
+  }
+
+  try {
+    const [profSnap, prodSnap] = await Promise.all([
+      getDoc(doc(db, "sellerProfiles", id)),
+      getDocs(query(
+        collection(db, "sellerProducts"),
+        where("sellerId", "==", id),
+        where("status", "==", "approved")
+      ))
+    ]);
+
+    const products = prodSnap.docs
+      .map(d => d.data())
+      .filter(p => p.name && Number.isFinite(Number(p.price)) && Number(p.stock) > 0)
+      .map(p => ({
+        name: String(p.name),
+        category: String(p.category || ""),
+        price: Number(p.price),
+        image: p.image,
+        shopName: p.shopName
+      }));
+
+    const profile = profSnap.exists() ? profSnap.data() : null;
+    const fallbackName = prodSnap.docs.length ? prodSnap.docs[0].data().shopName : "";
+    const shopName = (profile && profile.shopName) || fallbackName;
+
+    if (!shopName) {
+      failure = "notFound";
+      render();
+      return;
+    }
+
+    state = {
+      shopName: String(shopName),
+      city: profile && profile.city ? String(profile.city) : "",
+      description: profile && profile.description ? String(profile.description) : "",
+      logo: profile && profile.logo ? String(profile.logo) : "",
+      products: products
+    };
+    render();
+  } catch (error) {
+    console.error(error);
+    failure = "error";
+    render();
+  }
+}
+
+render();
+load();
+</script>
+</body>
+</html>
