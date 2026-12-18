@@ -169,16 +169,19 @@
     return clean(p.cat || p.category);
   }
 
-  function soldBy(p, fr) {
-    return (fr ? "Vendu par " : "Sold by ") + (clean(p.shopName) || "ABS");
+    function soldBy(p, fr) {
+    const shop = clean(p.shopName);
+    return shop ? (fr ? "Vendu par " : "Sold by ") + shop : "";
   }
 
   function productLine(p, fr) {
-    return clean(p.name) + " — " + money(p.price) + " FCFA (" + catOf(p) + ") · " + soldBy(p, fr);
+    const s = soldBy(p, fr);
+    return clean(p.name) + " — " + money(p.price) + " FCFA (" + catOf(p) + ")" + (s ? " · " + s : "");
   }
 
   function productDetail(p, fr) {
-    let t = clean(p.name) + "\n" + money(p.price) + " FCFA · " + catOf(p) + "\n" + soldBy(p, fr);
+    const s = soldBy(p, fr);
+    let t = clean(p.name) + "\n" + money(p.price) + " FCFA · " + catOf(p) + (s ? "\n" + s : "");
     const d = clean(p.description);
     if (d) t += "\n\n" + (d.length > 220 ? d.slice(0, 217) + "..." : d);
     t += "\n\n" + (fr
