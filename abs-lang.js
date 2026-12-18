@@ -57,7 +57,8 @@
 
     "Passer la commande": "Place your order",
     "Nom complet": "Full name",
-    "Téléphone": "Phone",
+      "Téléphone": "Phone",
+    "E-mail (facultatif)": "Email (optional)",
     "Ville": "City",
     "Quartier / adresse": "Neighborhood / address",
     "Paiement": "Payment",
