@@ -133,7 +133,7 @@
   }
 
   function translatePlaceholder(el) {
-    if (skip(el)) return;
+     if (el.closest && el.closest("#absChatWindow")) return;
     var rec = attrRecords.get(el);
     if (rec && el.getAttribute("placeholder") !== rec.shown) rec = null;
     if (!rec) rec = { fr: el.getAttribute("placeholder"), shown: null };
