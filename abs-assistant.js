@@ -176,8 +176,8 @@
 
   function productLine(p, fr) {
     const s = soldBy(p, fr);
-    return clean(p.name) + " — " + money(p.price) + " FCFA (" + catOf(p) + ")" + (s ? " · " + s : "");
-  }
+    return clean(p.name) + " : " + money(p.price) + " FCFA (" + catOf(p) + ")" + (soldBy(p, fr) ? ". " + soldBy(p, fr) : "") + ".";
+}
 
   function productDetail(p, fr) {
     const s = soldBy(p, fr);
