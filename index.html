@@ -603,21 +603,34 @@ window.change = change;
 window.filterProducts = filterProducts;
 window.absGetProducts = () => products;
 </script>
-<section id="account" style="padding:25px;text-align:center;">
-  <h2>Mon compte ABS</h2><p>Créez votre compte ou connectez-vous.</p>
-  <input id="accountEmail" type="email" placeholder="Votre adresse e-mail" autocomplete="email" required><br><br>
-  <input id="accountPassword" type="password" placeholder="Mot de passe" autocomplete="current-password" required><br><br>
-  <button type="button" id="createAccountBtn">Créer mon compte</button>
+<section id="account">
+<style>
+#account{display:none;position:fixed;inset:0;z-index:1500;max-width:none;margin:0;padding:24px 18px;overflow-y:auto;background:var(--black);text-align:center}
+#account:target{display:block}
+#account .box{max-width:400px;margin:30px auto;padding:26px 20px;background:var(--card);border:1px solid #d4af3766;border-radius:18px}
+#account input{display:block;margin:0 0 12px;padding:15px;font-size:16px}
+#account button{display:block;width:100%;margin-top:10px;padding:14px;font-size:16px;font-weight:bold;border-radius:10px;border:1px solid #d4af37}
+#account #loginBtn{background:#d4af37;color:#111}
+#account #createAccountBtn,#account #logoutBtn{background:transparent;color:var(--white)}
+#account a{color:#d4af37}
+#account [hidden]{display:none!important}
+</style>
+<a href="#home">← Retour à la boutique</a>
+<div class="box">
+  <div class="logo">ABS</div>
+  <h2>Mon compte</h2>
+  <p class="note">Connectez-vous ou créez votre compte.</p>
+  <input id="accountEmail" type="email" placeholder="Adresse e-mail" aria-label="Adresse e-mail" autocomplete="email">
+  <input id="accountPassword" type="password" placeholder="Mot de passe" aria-label="Mot de passe" autocomplete="current-password">
   <button type="button" id="loginBtn">Se connecter</button>
+  <button type="button" id="createAccountBtn">Créer mon compte</button>
   <button type="button" id="logoutBtn" hidden>Se déconnecter</button>
   <p id="accountMessage" role="status"></p>
-<div id="accountDashboard" hidden style="margin-top:25px;padding:20px;border:1px solid #d4af37;border-radius:12px;">
-  <h3>Bienvenue sur votre compte ABS !</h3>
-  <p>Vous êtes connecté avec :</p>
-  <p id="customerEmail"></p>
-  <h3>Mon espace client</h3>
-  <p>Votre espace personnel ABS.</p>
-  <a href="#checkout">Passer une commande</a>
+  <div id="accountDashboard" hidden>
+    <h3>Bienvenue !</h3>
+    <p id="customerEmail"></p>
+    <a href="#checkout">Passer une commande</a>
+  </div>
 </div>
 </section>
 <script type="module">
