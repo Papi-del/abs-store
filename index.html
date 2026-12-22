@@ -223,7 +223,18 @@ body.light-mode .abs-bot {
 </div>
 
 <aside class="sidebar" id="sidebar" aria-label="Menu principal">
-  <button class="menu-btn" id="closeSidebar" aria-label="Fermer le menu">✕</button>
+    <button class="menu-btn" id="closeSidebar" aria-label="Fermer le menu">✕</button>
+  <a href="#account" id="sideAccount" class="side-account">
+    <style>
+    body .sidebar a.side-account{display:flex;align-items:center;gap:12px;padding:14px 12px;margin:6px 0 18px;border:1px solid #d4af3766;border-radius:14px;color:var(--white);text-decoration:none}
+    .side-avatar{flex:0 0 auto;width:46px;height:46px;border-radius:50%;background:#d4af37;color:#111;font-size:22px;display:flex;align-items:center;justify-content:center}
+    .side-text{display:flex;flex-direction:column;min-width:0}
+    .side-text strong{font-size:16px}
+    .side-text small{color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    </style>
+    <span class="side-avatar" id="sideAvatar">👤</span>
+    <span class="side-text"><strong id="sideAccountTitle">Se connecter</strong><small id="sideAccountEmail">Accédez à votre compte</small></span>
+  </a>
   <h2>🛍️ ABS Boutique</h2><p class="note">Bienvenue chez ABS 🇳🇪</p>
   <h3>🏠 ACCUEIL</h3><a href="#home">🏠 Accueil</a><a href="#shop">🛍️ Tous les produits</a>
     <h3>🛒 MES ACHATS</h3>
