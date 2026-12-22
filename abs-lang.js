@@ -95,7 +95,17 @@
     "Votre nom": "Your name",
     "Quartier, rue ou repère": "Neighborhood, street or landmark",
     "Votre adresse e-mail": "Your email address",
-    "Mot de passe": "Password"
+        "Mot de passe": "Password",
+
+    "Connectez-vous ou créez votre compte.": "Log in or create your account.",
+    "Adresse e-mail": "Email address",
+    "Bienvenue !": "Welcome!",
+    "← Retour à la boutique": "← Back to the shop",
+    "🏪 Espace vendeur": "🏪 Seller area",
+    "Accédez à votre compte": "Access your account",
+    "Connexion réussie !": "Login successful!",
+    "Vous êtes déconnecté.": "You are logged out.",
+    "Compte créé avec succès !": "Account created successfully!"
   };
 
   function norm(s) {
