@@ -698,11 +698,21 @@ password.hidden = !!user;
 
   dashboard.hidden = !user;
 
+    const sideAvatar = document.getElementById("sideAvatar");
+  const sideTitle = document.getElementById("sideAccountTitle");
+  const sideEmail = document.getElementById("sideAccountEmail");
+
   if (user) {
     customerEmail.textContent = user.email;
     message.textContent = "Connexion réussie !";
+    sideAvatar.textContent = (user.email || "?").charAt(0).toUpperCase();
+    sideTitle.textContent = "Mon compte";
+    sideEmail.textContent = user.email;
   } else {
     customerEmail.textContent = "";
+    sideAvatar.textContent = "👤";
+    sideTitle.textContent = "Se connecter";
+    sideEmail.textContent = "Accédez à votre compte";
   }
 });
 </script>
