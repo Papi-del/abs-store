@@ -256,6 +256,10 @@ body.light-mode .abs-bot {
 <main>
 <section class="hero" id="home"><h1>ABS</h1><p>La boutique pensée pour le Niger.</p><p>Parfums • Sacs • Chaussures</p></section>
 <section id="shop"><h2>Nos produits</h2>
+  <style>
+  #searchInput{width:100%;padding:14px 16px;margin:0 0 16px;border-radius:12px;font-size:16px;border:1px solid #d4af3766}
+  </style>
+  <input id="searchInput" type="search" placeholder="Rechercher un produit..." aria-label="Rechercher un produit" autocomplete="off">
   <div class="filters">
     <button class="active" onclick="filterProducts('all',this)">Tous</button><button onclick="filterProducts('Parfums',this)">Parfums</button><button onclick="filterProducts('Sacs',this)">Sacs</button><button onclick="filterProducts('Chaussures',this)">Chaussures</button><button onclick="filterProducts('Soins de beauté',this)">Soins de beauté</button>
   </div>
@@ -476,12 +480,27 @@ function renderCart() {
   }).join("");
   document.querySelector("#total").textContent = money(cart.reduce((s,i) => { const p = products.find(x => x.id === i.id); return s + (p ? p.price * i.qty : 0); }, 0));
 }
+let currentCat = "all";
+function cleanText(s) {
+  return String(s == null ? "" : s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+}
+function applyFilters() {
+  const q = cleanText(document.querySelector("#searchInput").value);
+  let list = currentCat === "all" ? products : products.filter(p => String(p.cat || "").trim().toLowerCase() === currentCat.toLowerCase());
+  if (q) list = list.filter(p => cleanText(p.name + " " + p.cat + " " + p.description + " " + (p.shopName || "")).includes(q));
+  if (!list.length) {
+    document.querySelector("#products").innerHTML = '<p class="note" style="grid-column:1/-1">Aucun produit trouvé.</p>';
+    return;
+  }
+  renderProducts(list);
+}
 function filterProducts(cat, btn) {
   document.querySelectorAll(".filters button").forEach(b => b.classList.remove("active"));
   btn.classList.add("active");
-  const filtered = cat === "all" ? products : products.filter(p => String(p.cat || "").trim().toLowerCase() === cat.toLowerCase());
-  renderProducts(filtered);
+  currentCat = cat;
+  applyFilters();
 }
+document.querySelector("#searchInput").addEventListener("input", applyFilters);
 
 
 document.querySelector("#orderForm").addEventListener("submit", async e => {
