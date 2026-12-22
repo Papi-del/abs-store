@@ -605,32 +605,49 @@ window.absGetProducts = () => products;
 </script>
 <section id="account">
 <style>
-#account{display:none;position:fixed;inset:0;z-index:1500;max-width:none;margin:0;padding:24px 18px;overflow-y:auto;background:var(--black);text-align:center}
+#account{display:none;position:fixed;inset:0;z-index:1500;max-width:none;margin:0;padding:20px 16px;overflow-y:auto;background:var(--black)}
 #account:target{display:block}
-#account .box{max-width:400px;margin:30px auto;padding:26px 20px;background:var(--card);border:1px solid #d4af3766;border-radius:18px}
+#account .back{display:inline-block;color:#d4af37;text-decoration:none;font-weight:bold;padding:8px 4px}
+#account .box{max-width:420px;margin:16px auto;padding:22px 18px;background:var(--card);border:1px solid #d4af3755;border-radius:18px;text-align:center}
+#account .intro{margin-bottom:16px}
+#account .intro .logo{margin-bottom:6px}
 #account input{display:block;margin:0 0 12px;padding:15px;font-size:16px}
-#account button{display:block;width:100%;margin-top:10px;padding:14px;font-size:16px;font-weight:bold;border-radius:10px;border:1px solid #d4af37}
+#account button{display:block;width:100%;margin-top:10px;padding:14px;font-size:16px;font-weight:bold;border-radius:10px;border:1px solid #d4af37;cursor:pointer}
 #account #loginBtn{background:#d4af37;color:#111}
-#account #createAccountBtn,#account #logoutBtn{background:transparent;color:var(--white)}
-#account a{color:#d4af37}
+#account #createAccountBtn{background:transparent;color:var(--white)}
+#account #logoutBtn{background:transparent;color:#e5534b;border-color:#e5534b;margin-top:22px}
 #account [hidden]{display:none!important}
+#account .box:has(#accountDashboard:not([hidden])) .intro,#account .box:has(#accountDashboard:not([hidden])) #accountMessage{display:none}
+#account .avatar{width:76px;height:76px;margin:6px auto 10px;border-radius:50%;background:#d4af37;color:#111;font-size:36px;display:flex;align-items:center;justify-content:center}
+#account #customerEmail{margin:0 0 18px;word-break:break-all;color:var(--muted)}
+#account .menu{text-align:left;border-top:1px solid #d4af3733}
+#account .menu a{display:flex;justify-content:space-between;align-items:center;padding:16px 6px;color:var(--white);text-decoration:none;border-bottom:1px solid #d4af3733}
+#account .menu a span{color:#d4af37}
 </style>
-<a href="#home">← Retour à la boutique</a>
+<a class="back" href="#home">← Retour à la boutique</a>
 <div class="box">
-  <div class="logo">ABS</div>
-  <h2>Mon compte</h2>
-  <p class="note">Connectez-vous ou créez votre compte.</p>
+  <div class="intro">
+    <div class="logo">ABS</div>
+    <h2>Mon compte</h2>
+    <p class="note">Connectez-vous ou créez votre compte.</p>
+  </div>
   <input id="accountEmail" type="email" placeholder="Adresse e-mail" aria-label="Adresse e-mail" autocomplete="email">
   <input id="accountPassword" type="password" placeholder="Mot de passe" aria-label="Mot de passe" autocomplete="current-password">
   <button type="button" id="loginBtn">Se connecter</button>
   <button type="button" id="createAccountBtn">Créer mon compte</button>
-  <button type="button" id="logoutBtn" hidden>Se déconnecter</button>
   <p id="accountMessage" role="status"></p>
   <div id="accountDashboard" hidden>
-    <h3>Bienvenue !</h3>
+    <div class="avatar">👤</div>
     <p id="customerEmail"></p>
-    <a href="#checkout">Passer une commande</a>
+    <div class="menu">
+      <a href="track.html">🔎 Suivre ma commande <span>›</span></a>
+      <a href="#cart">🛒 Mon panier <span>›</span></a>
+      <a href="#checkout">📦 Passer commande <span>›</span></a>
+      <a href="#contact">💬 Service client <span>›</span></a>
+      <a href="connexion-vendeur.html">🏪 Espace vendeur <span>›</span></a>
+    </div>
   </div>
+  <button type="button" id="logoutBtn" hidden>Se déconnecter</button>
 </div>
 </section>
 <script type="module">
