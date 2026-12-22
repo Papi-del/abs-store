@@ -654,7 +654,7 @@ createBtn.addEventListener("click", async () => {
   catch (error) { message.textContent = "Erreur : " + error.message; }
 });
 loginBtn.addEventListener("click", async () => {
-  try { await signInWithEmailAndPassword(auth, email.value.trim(), password.value); message.textContent = "Connexion réussie !"; }
+  try { await signInWithEmailAndPassword(auth, email.value.trim(), password.value); password.value = ""; location.hash = "home"; }
   catch (error) { message.textContent = "Erreur : " + error.message; }
 });
 logoutBtn.addEventListener("click", async () => {
