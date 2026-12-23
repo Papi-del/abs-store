@@ -505,7 +505,10 @@ function filterProducts(cat, btn) {
   currentCat = cat;
   applyFilters();
 }
-document.querySelector("#searchInput").addEventListener("input", applyFilters);
+document.querySelector("#searchInput").addEventListener("input", function () {
+  applyFilters();
+  if (this.value.trim()) document.querySelector("#shop").scrollIntoView();
+});
 
 
 document.querySelector("#orderForm").addEventListener("submit", async e => {
