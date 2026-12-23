@@ -105,7 +105,10 @@
     "Accédez à votre compte": "Access your account",
     "Connexion réussie !": "Login successful!",
     "Vous êtes déconnecté.": "You are logged out.",
-    "Compte créé avec succès !": "Account created successfully!"
+        "Compte créé avec succès !": "Account created successfully!",
+
+    "Rechercher un produit...": "Search for a product...",
+    "Aucun produit trouvé.": "No products found."
   };
 
   function norm(s) {
