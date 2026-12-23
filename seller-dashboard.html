@@ -69,7 +69,10 @@
         <option>Autre</option>
       </select>
 
-      <input id="pPrice" type="number" min="1" step="1" placeholder="Prix en FCFA" required>
+            <label class="small" for="pCountry">🌍 Pays du vendeur (où se trouve le produit)</label>
+      <select id="pCountry" required><option value="">Choisir le pays</option></select>
+      <input id="pPrice" type="number" min="1" step="1" placeholder="Prix" required>
+      <p class="small" id="priceHint">Choisissez d'abord le pays : la devise s'affichera ici.</p>
       <input id="pStock" type="number" min="0" step="1" placeholder="Quantité en stock" required>
 
       <label class="small" for="pImage">📸 Photo du produit (JPG, PNG ou WebP, max 5 Mo)</label>
