@@ -140,7 +140,28 @@
   const productList = document.getElementById("productList");
   const productCount = document.getElementById("productCount");
 
-  let currentSeller = null;
+    let currentSeller = null;
+
+  const countrySelect = document.getElementById("pCountry");
+  const priceInput = document.getElementById("pPrice");
+  const priceHint = document.getElementById("priceHint");
+  const COUNTRIES = (window.ABS_CONFIG && window.ABS_CONFIG.countries) || [];
+  COUNTRIES.forEach(c => {
+    const o = document.createElement("option");
+    o.value = c.code;
+    o.textContent = c.name + " (" + c.currency + ")";
+    countrySelect.append(o);
+  });
+  function selectedCountry() {
+    return COUNTRIES.find(c => c.code === countrySelect.value) || null;
+  }
+  countrySelect.addEventListener("change", () => {
+    const c = selectedCountry();
+    priceInput.placeholder = c ? "Prix en " + c.currency : "Prix";
+    priceHint.textContent = c
+      ? "Votre prix est enregistré en " + c.currency + " (" + c.symbol + ")."
+      : "Choisissez d'abord le pays : la devise s'affichera ici.";
+  });
 
   function afficherMessage(texte) {
     message.textContent = texte;
