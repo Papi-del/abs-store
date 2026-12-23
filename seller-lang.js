@@ -56,7 +56,13 @@
     "Choisissez une image JPG, PNG ou WebP.": "Choose a JPG, PNG or WebP image.",
     "La photo ne doit pas dépasser 5 Mo.": "The photo must not exceed 5 MB.",
     "Échec de l'envoi de la photo.": "Photo upload failed.",
-    "Erreur : ": "Error: "
+        "Erreur : ": "Error: ",
+    "🌍 Pays du vendeur (où se trouve le produit)": "🌍 Seller's country (where the product is located)",
+    "Choisir le pays": "Choose the country",
+    "Prix en ": "Price in ",
+    "Prix": "Price",
+    "Choisissez d'abord le pays : la devise s'affichera ici.": "Choose the country first: the currency will appear here.",
+    "Votre prix est enregistré en ": "Your price is saved in "
   };
 
   function collapse(s) {
