@@ -368,7 +368,9 @@ async function loadProductsFromFirestore() {
         price: Number(p.price),
         icon: p.icon || "",
         image: p.image,
-        description: p.description || ""
+        description: p.description || "",
+        currency: p.currency || "XOF",
+        country: p.country || "NE"
       };
     });
     if (loadedProducts.some(p => !Number.isFinite(p.id) || !p.name || !p.cat || !Number.isFinite(p.price) || !p.image)) {
