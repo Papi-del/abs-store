@@ -238,9 +238,10 @@
 
         const details = document.createElement("p");
         details.className = "small";
-        details.textContent =
+           details.textContent =
           (p.category || "") + " · " +
-          Number(p.price || 0).toLocaleString("fr-FR") + " FCFA · Stock : " +
+          Number(p.price || 0).toLocaleString("fr-FR") + " " + (p.currency || "FCFA") + " · " +
+          (p.country || "NE") + " · Stock : " +
           Number(p.stock || 0);
 
         const badge = document.createElement("span");
