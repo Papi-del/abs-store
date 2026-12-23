@@ -303,6 +303,8 @@
         name: document.getElementById("pName").value.trim(),
         category: document.getElementById("pCategory").value,
         price: price,
+        country: selectedCountry().code,
+        currency: selectedCountry().currency,
         stock: stock,
         image: imageUrl,
         description: document.getElementById("pDescription").value.trim(),
