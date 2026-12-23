@@ -168,7 +168,16 @@ body.light-mode .abs-bot {
   <div class="logo">ABS</div>
   <div style="display:flex;align-items:center;gap:8px;">
     <button class="cart-btn" onclick="document.querySelector('#cart').scrollIntoView({behavior:'smooth'})">🛒 <span id="count">0</span></button>
-    <button class="menu-btn" id="openDropdown" aria-label="Plus d'options">⋮</button>
+        <button class="menu-btn" id="openDropdown" aria-label="Plus d'options">⋮</button>
+  </div>
+  <style>
+  header{flex-wrap:wrap}
+  .header-search{flex:0 0 100%;margin-top:10px}
+  #searchInput{width:100%;padding:13px 16px;border-radius:12px;font-size:16px;border:1px solid #d4af3766}
+  #shop{scroll-margin-top:130px}
+  </style>
+  <div class="header-search">
+    <input id="searchInput" type="search" placeholder="Rechercher un produit..." aria-label="Rechercher un produit" autocomplete="off">
   </div>
 </header>
 <div class="dropdown" id="optionsDropdown">
