@@ -431,6 +431,67 @@ async function loadProductsFromFirestore() {
   }
 }
 
+const ABS_COUNTRIES = (window.ABS_CONFIG && window.ABS_CONFIG.countries) || [];
+const CURRENCIES = [...new Set(ABS_COUNTRIES.map(c => c.currency))];
+function currencySymbol(code) {
+  const c = ABS_COUNTRIES.find(x => x.currency === code);
+  return c ? c.symbol : code;
+}
+let displayCurrency = localStorage.getItem("absCurrency") || "XOF";
+let rates = null;
+function absIsEnglish() {
+  const s = localStorage.getItem("absChatLanguage");
+  if (s === "en" || s === "fr") return s === "en";
+  return (navigator.language || "fr").toLowerCase().indexOf("en") === 0;
+}
+async function loadRates() {
+  try {
+    const saved = JSON.parse(localStorage.getItem("absRates") || "null");
+    if (saved && saved.rates) rates = saved.rates;
+    if (saved && Date.now() - saved.time < 86400000) return;
+    const res = await fetch("https://open.er-api.com/v6/latest/USD");
+    const data = await res.json();
+    if (data && data.result === "success" && data.rates) {
+      rates = data.rates;
+      localStorage.setItem("absRates", JSON.stringify({ time: Date.now(), rates: data.rates }));
+    }
+  } catch (error) { console.error("Exchange rates unavailable:", error); }
+}
+function convertPrice(amount, from, to) {
+  if (from === to) return amount;
+  if (!rates || !rates[from] || !rates[to]) return null;
+  return amount / rates[from] * rates[to];
+}
+function formatMoney(n) {
+  return Number(n).toLocaleString("fr-FR", { maximumFractionDigits: n < 100 ? 2 : 0 });
+}
+function priceHTML(p) {
+  const from = p.currency || "XOF";
+  const own = formatMoney(p.price) + " " + currencySymbol(from);
+  const converted = convertPrice(p.price, from, displayCurrency);
+  if (converted === null || from === displayCurrency) return own;
+  return "≈ " + formatMoney(converted) + " " + currencySymbol(displayCurrency) +
+    '<br><small style="color:var(--muted);font-weight:normal">' +
+    (absIsEnglish() ? "Seller price: " : "Prix du vendeur : ") + own + "</small>";
+}
+function initCurrency() {
+  const sel = document.querySelector("#currencySelect");
+  CURRENCIES.forEach(code => {
+    const o = document.createElement("option");
+    o.value = code;
+    o.textContent = currencySymbol(code) === code ? code : code + " (" + currencySymbol(code) + ")";
+    sel.append(o);
+  });
+  if (!CURRENCIES.includes(displayCurrency)) displayCurrency = "XOF";
+  sel.value = displayCurrency;
+  sel.addEventListener("change", () => {
+    displayCurrency = sel.value;
+    localStorage.setItem("absCurrency", displayCurrency);
+    applyFilters();
+  });
+  loadRates().then(applyFilters);
+}
+
 function renderProducts(list = products) {
   const safe = v => String(v == null ? "" : v).replace(/[&<>"']/g, ch => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
