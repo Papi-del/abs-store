@@ -505,7 +505,7 @@ function renderProducts(list = products) {
       <div class="info">
         <div class="cat">${safe(p.cat)}</div>
         <h3>${safe(p.name)}</h3>
-        <div class="price">${money(p.price)} FCFA</div>
+        <div class="price">${priceHTML(p)}</div>
         <button class="add" onclick="add(${Number(p.id)})">Ajouter au panier</button>
       </div>
     </div>`).join("");
