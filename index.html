@@ -265,6 +265,11 @@ body.light-mode .abs-bot {
 <main>
 <section class="hero" id="home"><h1>ABS</h1><p>La boutique pensée pour le Niger.</p><p>Parfums • Sacs • Chaussures</p></section>
 <section id="shop"><h2>Nos produits</h2>
+    <div style="display:flex;align-items:center;gap:10px;margin:0 0 14px;flex-wrap:wrap">
+    <label class="note" for="currencySelect">Devise</label>
+    <select id="currencySelect" style="width:auto;padding:9px 12px"></select>
+    <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener" class="note" style="margin-left:auto">Rates by Exchange Rate API</a>
+  </div>
   <div class="filters">
     <button class="active" onclick="filterProducts('all',this)">Tous</button><button onclick="filterProducts('Parfums',this)">Parfums</button><button onclick="filterProducts('Sacs',this)">Sacs</button><button onclick="filterProducts('Chaussures',this)">Chaussures</button><button onclick="filterProducts('Soins de beauté',this)">Soins de beauté</button>
   </div>
