@@ -108,7 +108,8 @@
         "Compte créé avec succès !": "Account created successfully!",
 
     "Rechercher un produit...": "Search for a product...",
-    "Aucun produit trouvé.": "No products found."
+       "Aucun produit trouvé.": "No products found.",
+    "Devise": "Currency"
   };
 
   function norm(s) {
