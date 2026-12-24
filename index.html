@@ -705,6 +705,7 @@ email: String(f.get("email") || "").trim(),
 renderProducts();
 renderCart();
 loadProductsFromFirestore();
+initCurrency();
 window.showProduct = showProduct;
 window.closeProduct = closeProduct;
 window.add = add;
