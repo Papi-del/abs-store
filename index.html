@@ -536,7 +536,7 @@ function showProduct(id) {
     catBox.append(sep, link);
   }
   document.querySelector("#detailName").textContent = p.name;
-  document.querySelector("#detailPrice").textContent = money(p.price) + " FCFA";
+   document.querySelector("#detailPrice").innerHTML = priceHTML(p);
   document.querySelector("#detailDescription").textContent = p.description || "Découvrez ce produit de notre collection ABS.";
   document.querySelector("#detailAdd").onclick = function () { add(p.id); closeProduct(); };
   document.querySelector("#productModal").classList.add("open");
