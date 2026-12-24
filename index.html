@@ -544,18 +544,37 @@ function showProduct(id) {
 function closeProduct() { document.querySelector("#productModal").classList.remove("open"); }
 function add(id) { const x = cart.find(i => i.id === Number(id)); x ? x.qty++ : cart.push({id:Number(id),qty:1}); renderCart(); }
 function change(id,d) { const x = cart.find(i => i.id === Number(id)); if (!x) return; x.qty += d; if (x.qty <= 0) cart = cart.filter(i => i.id !== Number(id)); renderCart(); }
+function cartUnit(p) {
+  const from = p.currency || "XOF";
+  const c = convertPrice(p.price, from, displayCurrency);
+  return c === null ? { value: p.price, cur: from } : { value: c, cur: displayCurrency };
+}
 function renderCart() {
   const box = document.querySelector("#cartItems");
   const count = cart.reduce((a,b) => a + b.qty, 0);
   document.querySelector("#count").textContent = count;
-  if (!cart.length) { box.innerHTML = '<p class="note">Votre panier est vide.</p>'; document.querySelector("#total").textContent = "0"; return; }
+  if (!cart.length) {
+    box.innerHTML = '<p class="note">Votre panier est vide.</p>';
+    document.querySelector("#total").textContent = "0 " + currencySymbol(displayCurrency);
+    return;
+  }
+  let sum = 0;
+  const curs = new Set();
   box.innerHTML = cart.map(i => {
     const p = products.find(x => x.id === i.id);
     if (!p) return "";
-    return `<div class="cart-row"><div><strong>${p.name}</strong><br>${money(p.price)} FCFA × ${i.qty}</div><div class="qty"><button onclick="change(${i.id},-1)">−</button>${i.qty}<button onclick="change(${i.id},1)">+</button></div></div>`;
+    const u = cartUnit(p);
+    sum += u.value * i.qty;
+    curs.add(u.cur);
+    return `<div class="cart-row"><div><strong>${p.name}</strong><br>${formatMoney(u.value)} ${currencySymbol(u.cur)} × ${i.qty}</div><div class="qty"><button onclick="change(${i.id},-1)">−</button>${i.qty}<button onclick="change(${i.id},1)">+</button></div></div>`;
   }).join("");
-  document.querySelector("#total").textContent = money(cart.reduce((s,i) => { const p = products.find(x => x.id === i.id); return s + (p ? p.price * i.qty : 0); }, 0));
+  document.querySelector("#total").textContent = curs.size === 1
+    ? formatMoney(sum) + " " + currencySymbol([...curs][0])
+    : "…";
 }
+document.addEventListener("change", e => {
+  if (e.target && e.target.id === "currencySelect") renderCart();
+});
 let currentCat = "all";
 function cleanText(s) {
   return String(s == null ? "" : s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
