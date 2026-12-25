@@ -748,9 +748,10 @@ email: String(f.get("email") || "").trim(),
       "\n\nGardez bien ce code."
     );
 
-    cart = [];
+       cart = [];
     renderCart();
     form.reset();
+    location.hash = "home";
 
   } catch (error) {
     console.error("ABS order submission error:", error);
