@@ -935,7 +935,14 @@ function initCheckoutSteps() {
     }
     return true;
   }
-  next.addEventListener("click", () => { if (valid(cur)) show(cur + 1); });
+   next.addEventListener("click", () => {
+    if (!cart.length) {
+      alert(absIsEnglish() ? "Your cart is empty. Add a product first." : "Votre panier est vide. Ajoutez d'abord un produit.");
+      location.hash = "home";
+      return;
+    }
+    if (valid(cur)) show(cur + 1);
+  });
   back.addEventListener("click", () => { if (cur > 0) show(cur - 1); });
   form.addEventListener("keydown", e => {
     if (e.key === "Enter" && e.target.tagName !== "TEXTAREA") {
