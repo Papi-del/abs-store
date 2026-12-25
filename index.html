@@ -699,6 +699,12 @@ email: String(f.get("email") || "").trim(),
     sellerIds: [...new Set(items.map(i => i.sellerId).filter(Boolean))]
   };
 
+   try {
+    const { getAuth } = await import("https://www.gstatic.com/firebasejs/13.0.0/firebase-auth.js");
+    const currentUser = getAuth(firebaseApp).currentUser;
+    if (currentUser) orderData.userId = currentUser.uid;
+  } catch (error) { console.error("Could not read the logged-in customer:", error); }
+
   if (!orderData.customerName || !orderData.phone ||
       !orderData.city || !orderData.address ||
       !orderData.paymentMethod || !orderData.deliveryMethod) {
