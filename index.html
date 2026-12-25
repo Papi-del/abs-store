@@ -747,6 +747,37 @@ renderProducts();
 renderCart();
 loadProductsFromFirestore();
 initCurrency();
+function initDelivery() {
+  const form = document.querySelector("#orderForm");
+  const countrySel = document.querySelector("#deliveryCountry");
+  const regionSel = document.querySelector("#deliveryRegion");
+  const phoneInput = form.querySelector('[name="phone"]');
+  const REGIONS = (window.ABS_CONFIG && window.ABS_CONFIG.regions) || {};
+  const LABELS = (window.ABS_CONFIG && window.ABS_CONFIG.regionLabels) || {};
+  function addOption(select, value, label) {
+    const o = document.createElement("option");
+    o.value = value;
+    o.textContent = label;
+    select.append(o);
+  }
+  function fillRegions() {
+    const c = ABS_COUNTRIES.find(x => x.code === countrySel.value);
+    regionSel.replaceChildren();
+    addOption(regionSel, "", "Choisir");
+    if (c) {
+      (REGIONS[c.code] || []).forEach(name => addOption(regionSel, name, name));
+      addOption(regionSel, "Autre", "Autre");
+    }
+    phoneInput.placeholder = c ? c.phoneCode + " …" : "70 XX XX XX";
+    document.querySelector("#regionLabel").textContent = c && LABELS[c.code] ? LABELS[c.code] : "Région";
+  }
+  ABS_COUNTRIES.forEach(c => addOption(countrySel, c.code, c.name));
+  countrySel.value = "NE";
+  fillRegions();
+  countrySel.addEventListener("change", fillRegions);
+  form.addEventListener("reset", () => setTimeout(() => { countrySel.value = "NE"; fillRegions(); }, 0));
+}
+initDelivery();
 window.showProduct = showProduct;
 window.closeProduct = closeProduct;
 window.add = add;
