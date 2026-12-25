@@ -612,13 +612,30 @@ document.querySelector("#orderForm").addEventListener("submit", async e => {
   const form = e.target;
   const f = new FormData(form);
 
-  const subtotal = cart.reduce((sum, item) => {
+   const orderCurrencies = new Set();
+  let subtotal = 0;
+  cart.forEach(item => {
     const product = products.find(p => p.id === item.id);
-    return sum + (product ? product.price * item.qty : 0);
-  }, 0);
+    if (!product) return;
+    const u = cartUnit(product);
+    orderCurrencies.add(u.cur);
+    subtotal += u.value * item.qty;
+  });
+  if (orderCurrencies.size !== 1) {
+    alert(absIsEnglish() ? "Exchange rates are not available right now. Please try again in a moment." : "Les taux de change ne sont pas disponibles pour le moment. Réessayez dans un instant.");
+    return;
+  }
+  const orderCurrency = [...orderCurrencies][0];
+  subtotal = Math.round(subtotal * 100) / 100;
 
   const city = String(f.get("city") || "");
-  const deliveryFee = city === "Niamey" ? 1000 : 0;
+   const feeXof = city === "Niamey" ? 1000 : 0;
+  const feeConverted = convertPrice(feeXof, "XOF", orderCurrency);
+  if (feeConverted === null) {
+    alert(absIsEnglish() ? "Exchange rates are not available right now. Please try again in a moment." : "Les taux de change ne sont pas disponibles pour le moment. Réessayez dans un instant.");
+    return;
+  }
+  const deliveryFee = Math.round(feeConverted * 100) / 100;
 
   const items = cart.map(item => {
     const product = products.find(p => p.id === item.id);
