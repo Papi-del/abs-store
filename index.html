@@ -644,7 +644,9 @@ document.querySelector("#orderForm").addEventListener("submit", async e => {
       productId: product.id,
       name: product.name,
       category: product.cat,
-      price: product.price,
+     price: product.price,
+      currency: product.currency || "XOF",
+      unitPriceCharged: Math.round(cartUnit(product).value * 100) / 100,
       quantity: item.qty,
       sellerId: product.sellerId || null
     } : null;
@@ -671,7 +673,8 @@ email: String(f.get("email") || "").trim(),
     items: items,
     subtotal: subtotal,
     deliveryFee: deliveryFee,
-    total: subtotal + deliveryFee,
+   total: Math.round((subtotal + deliveryFee) * 100) / 100,
+    currency: orderCurrency,
         status: "pending",
     createdAt: serverTimestamp(),
     sellerIds: [...new Set(items.map(i => i.sellerId).filter(Boolean))]
@@ -706,10 +709,11 @@ email: String(f.get("email") || "").trim(),
       items: orderData.items.map(i => ({
         productId: i.productId,
         name: i.name,
-        price: i.price,
+        price: i.unitPriceCharged,
         quantity: i.quantity
       })),
       total: orderData.total,
+      currency: orderData.currency,
       status: "pending",
       createdAt: serverTimestamp()
     });
