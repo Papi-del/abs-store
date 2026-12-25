@@ -109,7 +109,12 @@
 
     "Rechercher un produit...": "Search for a product...",
        "Aucun produit trouvé.": "No products found.",
-    "Devise": "Currency"
+       "Devise": "Currency",
+    "Pays de livraison": "Delivery country",
+    "Région": "Region",
+    "État": "State",
+    "Comté": "County",
+    "Ville, quartier, rue ou repère": "City, neighborhood, street or landmark"
   };
 
   function norm(s) {
