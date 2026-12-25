@@ -797,6 +797,157 @@ function initDelivery() {
   form.addEventListener("reset", () => setTimeout(() => { countrySel.value = "NE"; fillRegions(); }, 0));
 }
 initDelivery();
+function initCheckoutSteps() {
+  const form = document.querySelector("#orderForm");
+  const kids = Array.from(form.children);
+  const labels = kids.filter(el => el.tagName === "LABEL");
+  const submit = form.querySelector(".submit");
+  if (labels.length < 8 || !submit) return;
+  const extras = kids.filter(el => el.tagName !== "LABEL" && el !== submit);
+  const groups = [labels.slice(0, 3), labels.slice(3, 6), labels.slice(6, 8), []];
+  const titles = ["Informations", "Adresse", "Paiement", "Confirmation"];
+  const icons = ["👤", "📍", "💳", "✅"];
+
+  const style = document.createElement("style");
+  style.textContent =
+    ".steps-bar{display:flex;justify-content:space-between;gap:6px}" +
+    ".step-dot{flex:1;text-align:center;opacity:.45}" +
+    ".step-dot.on{opacity:1}" +
+    ".step-dot .ic{display:flex;width:42px;height:42px;margin:0 auto 4px;border-radius:50%;background:#2a2a30;align-items:center;justify-content:center;font-size:19px}" +
+    ".step-dot.on .ic{background:#d4af37}" +
+    ".step-dot small{font-size:12px;color:var(--muted)}" +
+    ".co-step{display:grid;gap:12px}" +
+    ".co-nav{display:flex;gap:10px}" +
+    ".co-nav button{flex:1;padding:14px;border-radius:10px;font-weight:bold;font-size:16px;border:1px solid #d4af37;cursor:pointer}" +
+    ".co-next{background:#d4af37;color:#111}" +
+    ".co-back{background:transparent;color:var(--white)}" +
+    ".co-summary{background:#101014;border:1px solid #2b2b31;border-radius:10px;padding:14px}" +
+    ".co-row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #29292e}" +
+    ".co-total{font-weight:900;color:#d4af37;border-bottom:0;font-size:18px}" +
+    "body.light-mode .co-summary{background:#f3f3f3}";
+  document.head.append(style);
+
+  const bar = document.createElement("div");
+  bar.className = "steps-bar";
+  icons.forEach((ic, i) => {
+    const dot = document.createElement("div");
+    dot.className = "step-dot";
+    const circle = document.createElement("span");
+    circle.className = "ic";
+    circle.textContent = ic;
+    const name = document.createElement("small");
+    name.textContent = titles[i];
+    dot.append(circle, name);
+    bar.append(dot);
+  });
+
+  const steps = groups.map(g => {
+    const d = document.createElement("div");
+    d.className = "co-step";
+    g.forEach(el => d.append(el));
+    return d;
+  });
+  const summary = document.createElement("div");
+  summary.className = "co-summary";
+  steps[3].append(summary);
+  extras.forEach(el => { el.style.display = "none"; steps[3].append(el); });
+  steps[3].append(submit);
+
+  const nav = document.createElement("div");
+  nav.className = "co-nav";
+  const back = document.createElement("button");
+  back.type = "button";
+  back.className = "co-back";
+  back.textContent = "← Retour";
+  const next = document.createElement("button");
+  next.type = "button";
+  next.className = "co-next";
+  next.textContent = "Suivant →";
+  nav.append(back, next);
+
+  form.append(bar);
+  steps.forEach(s => form.append(s));
+  form.append(nav);
+
+  function addRow(label, value, extraClass) {
+    const row = document.createElement("div");
+    row.className = "co-row" + (extraClass ? " " + extraClass : "");
+    const a = document.createElement("span");
+    a.textContent = label;
+    const b = document.createElement("span");
+    b.textContent = value;
+    row.append(a, b);
+    summary.append(row);
+  }
+
+  function renderSummary() {
+    summary.replaceChildren();
+    if (!cart.length) {
+      const empty = document.createElement("p");
+      empty.className = "note";
+      empty.textContent = "Votre panier est vide.";
+      summary.append(empty);
+      return;
+    }
+    const title = document.createElement("strong");
+    title.textContent = "Récapitulatif";
+    summary.append(title);
+    const country = form.querySelector('[name="country"]').value;
+    const city = form.querySelector('[name="city"]').value;
+    let sum = 0;
+    const curs = new Set();
+    cart.forEach(i => {
+      const p = products.find(x => x.id === i.id);
+      if (!p) return;
+      const u = cartUnit(p);
+      sum += u.value * i.qty;
+      curs.add(u.cur);
+      addRow(i.qty + " × " + p.name, formatMoney(u.value * i.qty) + " " + currencySymbol(u.cur));
+    });
+    if (curs.size !== 1) { addRow("Total", "…", "co-total"); return; }
+    const cur = [...curs][0];
+    addRow("Sous-total", formatMoney(sum) + " " + currencySymbol(cur));
+    let total = sum;
+    if (country === "NE" && city === "Niamey") {
+      const fee = convertPrice(1000, "XOF", cur);
+      if (fee === null) { addRow("Livraison", "…"); }
+      else { total += fee; addRow("Livraison", formatMoney(fee) + " " + currencySymbol(cur)); }
+    } else {
+      addRow("Livraison", "Frais confirmés après la commande");
+    }
+    addRow("Total", formatMoney(total) + " " + currencySymbol(cur), "co-total");
+  }
+
+  let cur = 0;
+  function show(n) {
+    cur = n;
+    steps.forEach((s, i) => { s.style.display = i === n ? "grid" : "none"; });
+    Array.from(bar.children).forEach((d, i) => d.classList.toggle("on", i <= n));
+    back.style.visibility = n === 0 ? "hidden" : "visible";
+    next.style.display = n === 3 ? "none" : "block";
+    if (n === 3) renderSummary();
+    document.querySelector("#checkout").scrollTop = 0;
+  }
+  function valid(n) {
+    const fields = steps[n].querySelectorAll("input,select,textarea");
+    for (const el of fields) {
+      if (!el.checkValidity()) { el.reportValidity(); return false; }
+    }
+    return true;
+  }
+  next.addEventListener("click", () => { if (valid(cur)) show(cur + 1); });
+  back.addEventListener("click", () => { if (cur > 0) show(cur - 1); });
+  form.addEventListener("keydown", e => {
+    if (e.key === "Enter" && e.target.tagName !== "TEXTAREA") {
+      e.preventDefault();
+      if (cur < 3 && valid(cur)) show(cur + 1);
+    }
+  });
+  form.addEventListener("reset", () => setTimeout(() => show(0), 0));
+  window.addEventListener("hashchange", () => { if (location.hash === "#checkout" && cur === 3) renderSummary(); });
+  show(0);
+}
+initCheckoutSteps();
 window.showProduct = showProduct;
 window.closeProduct = closeProduct;
 window.add = add;
