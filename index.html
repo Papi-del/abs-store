@@ -291,8 +291,9 @@ body.light-mode .abs-bot {
     autocomplete="email"
   >
 </label>
-<label>Ville<select name="city" required><option value="">Choisir</option><option>Niamey</option><option>Maradi</option><option>Zinder</option><option>Agadez</option><option>Tahoua</option><option>Dosso</option><option>Diffa</option><option>Tillabéri</option><option>Autre ville</option></select></label>
-<label>Quartier / adresse<textarea name="address" required placeholder="Quartier, rue ou repère"></textarea></label>
+<label>Pays de livraison<select name="country" id="deliveryCountry" required><option value="">Choisir</option></select></label>
+<label><span id="regionLabel">Région</span><select name="city" id="deliveryRegion" required><option value="">Choisir</option></select></label>
+<label>Quartier / adresse<textarea name="address" required placeholder="Ville, quartier, rue ou repère"></textarea></label>
 <label>Paiement<select name="payment" required><option value="">Choisir</option><option>Paiement à la livraison</option><option>Paiement mobile</option><option>Autre</option></select></label>
 <label>Livraison<select name="delivery" required><option value="">Choisir</option><option>Livraison à domicile</option><option>Retrait convenu avec ABS</option></select></label>
 <p class="note">Images de présentation provisoires. Les photos des produits réels seront remplacées après approvisionnement. Frais Niamey : 1 000 FCFA (tarif provisoire).</p>
