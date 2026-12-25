@@ -116,7 +116,14 @@
     "Comté": "County",
     "Ville, quartier, rue ou repère": "City, neighborhood, street or landmark",
     "Passer la commande →": "Checkout →",
-    "← Retour au panier": "← Back to cart"
+       "← Retour au panier": "← Back to cart",
+    "Informations": "Details",
+    "Adresse": "Address",
+    "Récapitulatif": "Summary",
+    "Sous-total": "Subtotal",
+    "Frais confirmés après la commande": "Fee confirmed after the order",
+    "Suivant →": "Next →",
+    "← Retour": "← Back"
   };
 
   function norm(s) {
