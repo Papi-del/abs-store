@@ -114,7 +114,9 @@
     "Région": "Region",
     "État": "State",
     "Comté": "County",
-    "Ville, quartier, rue ou repère": "City, neighborhood, street or landmark"
+    "Ville, quartier, rue ou repère": "City, neighborhood, street or landmark",
+    "Passer la commande →": "Checkout →",
+    "← Retour au panier": "← Back to cart"
   };
 
   function norm(s) {
