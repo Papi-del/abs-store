@@ -1008,6 +1008,7 @@ window.absGetProducts = () => products;
     <div class="avatar">👤</div>
     <p id="customerEmail"></p>
     <div class="menu">
+           <a href="#myorders">📦 Mes commandes <span>›</span></a>
       <a href="track.html">🔎 Suivre ma commande <span>›</span></a>
       <a href="#cart">🛒 Mon panier <span>›</span></a>
       <a href="#checkout">📦 Passer commande <span>›</span></a>
@@ -1119,6 +1120,166 @@ document.addEventListener("DOMContentLoaded", function () {
   document.getElementById("aboutOption").addEventListener("click", () => alert("ABS Boutique • Niger"));
   document.getElementById("privacyOption").addEventListener("click", () => alert("Vos informations de commande servent à traiter votre demande auprès d’ABS."));
   document.getElementById("languageOption").addEventListener("click", () => alert("La langue actuellement disponible est le français."));
+});
+</script>
+<section id="myorders">
+<style>
+#myorders{display:none;position:fixed;inset:0;z-index:1500;max-width:none;margin:0;padding:20px 16px;overflow-y:auto;background:var(--black)}
+#myorders:target{display:block}
+#myorders .back{display:inline-block;color:#d4af37;text-decoration:none;font-weight:bold;padding:8px 4px}
+#myorders .panel{max-width:520px;margin:10px auto}
+.mo-card{background:var(--card);border:1px solid #2b2b31;border-radius:12px;padding:14px;margin-bottom:12px}
+.mo-top{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.mo-num{font-weight:bold;word-break:break-all}
+.mo-badge{padding:3px 10px;border-radius:12px;font-size:12px;font-weight:bold;white-space:nowrap}
+.mo-pending{background:#5c4a10;color:#f0d477}
+.mo-progress{background:#10324a;color:#7fc4ff}
+.mo-done{background:#14532d;color:#6ee7a0}
+.mo-cancel{background:#5c1a1a;color:#ff9999}
+.mo-card p{margin:6px 0}
+.mo-track{display:inline-block;margin-top:6px;padding:9px 14px;border:1px solid #d4af37;border-radius:8px;color:#d4af37;text-decoration:none;font-weight:bold}
+</style>
+<a class="back" href="#account">← Retour</a>
+<div class="panel">
+  <h2>Mes commandes</h2>
+  <div id="myOrdersList"></div>
+</div>
+</section>
+<script type="module">
+import { getApp } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-auth.js";
+import { getFirestore, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore.js";
+
+const app = getApp();
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const TX = {
+  fr: {
+    loading: "Chargement...",
+    login: "Connectez-vous pour voir vos commandes.",
+    loginLink: "Se connecter",
+    none: "Aucune commande avec ce compte pour le moment.",
+    error: "Impossible de charger vos commandes.",
+    track: "🔎 Suivre",
+    items: "article(s)",
+    status: { pending: "En attente", confirmed: "Confirmée", processing: "En préparation", dispatched: "Expédiée", delivered: "Livrée", cancelled: "Annulée" }
+  },
+  en: {
+    loading: "Loading...",
+    login: "Log in to see your orders.",
+    loginLink: "Log in",
+    none: "No orders with this account yet.",
+    error: "Could not load your orders.",
+    track: "🔎 Track",
+    items: "item(s)",
+    status: { pending: "Pending", confirmed: "Confirmed", processing: "Being prepared", dispatched: "Dispatched", delivered: "Delivered", cancelled: "Cancelled" }
+  }
+};
+
+function getLang() {
+  const s = localStorage.getItem("absChatLanguage");
+  if (s === "en" || s === "fr") return s;
+  return (navigator.language || "fr").toLowerCase().indexOf("en") === 0 ? "en" : "fr";
+}
+function symbol(code) {
+  const list = (window.ABS_CONFIG && window.ABS_CONFIG.countries) || [];
+  const c = list.find(x => x.currency === code);
+  return c ? c.symbol : code;
+}
+
+const box = document.getElementById("myOrdersList");
+let currentUser = null;
+let ready = false;
+let seq = 0;
+
+function note(text, linkText, linkHref) {
+  box.replaceChildren();
+  const p = document.createElement("p");
+  p.className = "note";
+  p.textContent = text;
+  box.append(p);
+  if (linkText) {
+    const a = document.createElement("a");
+    a.href = linkHref;
+    a.textContent = linkText;
+    a.style.cssText = "color:#d4af37;font-weight:bold";
+    box.append(a);
+  }
+}
+
+function badgeClass(st) {
+  if (st === "delivered") return "mo-done";
+  if (st === "cancelled") return "mo-cancel";
+  if (st === "confirmed" || st === "processing" || st === "dispatched") return "mo-progress";
+  return "mo-pending";
+}
+
+async function loadOrders() {
+  const lang = getLang();
+  const t = TX[lang];
+  if (!ready) { note(t.loading); return; }
+  if (!currentUser) { note(t.login, t.loginLink, "#account"); return; }
+  const mine = ++seq;
+  note(t.loading);
+  try {
+    const snap = await getDocs(query(collection(db, "orders"), where("userId", "==", currentUser.uid)));
+    if (mine !== seq) return;
+    const rows = snap.docs
+      .map(d => ({ id: d.id, ...d.data() }))
+      .sort((a, b) =>
+        ((b.createdAt && b.createdAt.toMillis && b.createdAt.toMillis()) || 0) -
+        ((a.createdAt && a.createdAt.toMillis && a.createdAt.toMillis()) || 0)
+      );
+    if (!rows.length) { note(t.none); return; }
+    box.replaceChildren();
+    rows.forEach(o => {
+      const card = document.createElement("div");
+      card.className = "mo-card";
+
+      const top = document.createElement("div");
+      top.className = "mo-top";
+      const num = document.createElement("span");
+      num.className = "mo-num";
+      num.textContent = o.orderNumber || "ABS";
+      const st = t.status[o.status] ? o.status : "pending";
+      const badge = document.createElement("span");
+      badge.className = "mo-badge " + badgeClass(st);
+      badge.textContent = t.status[st];
+      top.append(num, badge);
+
+      const date = document.createElement("p");
+      date.className = "note";
+      date.textContent = o.createdAt && o.createdAt.toDate
+        ? o.createdAt.toDate().toLocaleDateString(lang === "fr" ? "fr-FR" : "en-GB", { day: "numeric", month: "short", year: "numeric" })
+        : "";
+
+      const total = document.createElement("p");
+      total.style.cssText = "font-weight:bold;color:#d4af37";
+      total.textContent = Number(o.total || 0).toLocaleString("fr-FR", { maximumFractionDigits: 2 }) + " " + symbol(o.currency || "XOF") +
+        " · " + (Array.isArray(o.items) ? o.items.length : 0) + " " + t.items;
+
+      const track = document.createElement("a");
+      track.className = "mo-track";
+      track.href = "track.html?code=" + encodeURIComponent(o.id);
+      track.textContent = t.track;
+
+      card.append(top, date, total, track);
+      box.append(card);
+    });
+  } catch (error) {
+    console.error(error);
+    if (mine === seq) note(t.error);
+  }
+}
+
+onAuthStateChanged(auth, user => {
+  currentUser = user;
+  ready = true;
+  if (location.hash === "#myorders") loadOrders();
+});
+window.addEventListener("hashchange", () => {
+  if (location.hash === "#myorders") loadOrders();
 });
 </script>
 <script src="abs-knowledge.js"></script>
