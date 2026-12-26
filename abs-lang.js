@@ -123,7 +123,9 @@
     "Sous-total": "Subtotal",
     "Frais confirmés après la commande": "Fee confirmed after the order",
     "Suivant →": "Next →",
-    "← Retour": "← Back"
+       "← Retour": "← Back",
+    "Mes commandes": "My orders",
+    "📦 Mes commandes": "📦 My orders"
   };
 
   function norm(s) {
