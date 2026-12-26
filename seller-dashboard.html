@@ -510,21 +510,24 @@
       itemsTitle.style.marginBottom = "4px";
       box.append(itemsTitle);
 
-      let sum = 0;
+           let sum = 0;
+      let sellerCur = "XOF";
+      const curLabel = c => (c === "XOF" ? "FCFA" : c);
       mine.forEach(i => {
         const q = Number(i.quantity || 1);
         const price = Number(i.price || 0);
+        sellerCur = i.currency || "XOF";
         sum += q * price;
         const p = document.createElement("p");
         p.className = "small";
         p.style.margin = "2px 0";
-        p.textContent = q + " × " + (i.name || "") + " — " + (q * price).toLocaleString("fr-FR") + " FCFA";
+        p.textContent = q + " × " + (i.name || "") + " — " + (q * price).toLocaleString("fr-FR") + " " + curLabel(sellerCur);
         box.append(p);
       });
 
       const total = document.createElement("p");
       total.style.cssText = "font-weight:bold;color:#d4af37";
-      total.textContent = t.total + " : " + sum.toLocaleString("fr-FR") + " FCFA";
+      total.textContent = t.total + " : " + sum.toLocaleString("fr-FR") + " " + curLabel(sellerCur);
       box.append(total);
 
       list.append(box);
