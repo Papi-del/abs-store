@@ -48,6 +48,7 @@ a{color:#d4af37}
   <p><a href="index.html" id="backLink"></a></p>
 </main>
 
+<script src="abs-config.js"></script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-app.js";
 import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore.js";
@@ -143,6 +144,13 @@ $("langBtn").addEventListener("click", () => {
   applyText();
 });
 
+function moneyText(amount, code) {
+  const list = (window.ABS_CONFIG && window.ABS_CONFIG.countries) || [];
+  const c = list.find(x => x.currency === code);
+  const n = Number(amount || 0);
+  return n.toLocaleString("fr-FR", { maximumFractionDigits: n < 100 ? 2 : 0 }) + " " + (c ? c.symbol : code);
+}
+
 function showOrder(order) {
   const t = TEXT[lang];
   const box = $("result");
@@ -190,14 +198,14 @@ function showOrder(order) {
     const left = document.createElement("span");
     left.textContent = (item.quantity || 1) + " × " + (item.name || "");
     const right = document.createElement("span");
-    right.textContent = (Number(item.price || 0) * Number(item.quantity || 1)).toLocaleString("fr-FR") + " FCFA";
+    right.textContent = moneyText(Number(item.price || 0) * Number(item.quantity || 1), order.currency || "XOF");
     row.append(left, right);
     box.append(row);
   });
 
   const total = document.createElement("p");
   total.style.cssText = "font-weight:bold;color:#d4af37;font-size:18px";
-  total.textContent = t.total + " : " + Number(order.total || 0).toLocaleString("fr-FR") + " FCFA";
+  total.textContent = t.total + " : " + moneyText(order.total, order.currency || "XOF");
   box.append(total);
 
   box.hidden = false;
@@ -218,7 +226,7 @@ async function track(code) {
   msg.textContent = t.searching;
 
   try {
-        const snap = await getDoc(doc(db, "orderTracking", clean));
+    const snap = await getDoc(doc(db, "orderTracking", clean));
     if (!snap.exists()) {
       msg.textContent = t.notFound;
       return;
