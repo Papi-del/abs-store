@@ -648,7 +648,8 @@ document.querySelector("#orderForm").addEventListener("submit", async e => {
   subtotal = Math.round(subtotal * 100) / 100;
 
   const city = String(f.get("city") || "");
-   const feeXof = city === "Niamey" ? 1000 : 0;
+    const orderCountry = String(f.get("country") || "");
+  const feeXof = orderCountry === "NE" && city === "Niamey" ? 1000 : 0;
   const feeConverted = convertPrice(feeXof, "XOF", orderCurrency);
   if (feeConverted === null) {
     alert(absIsEnglish() ? "Exchange rates are not available right now. Please try again in a moment." : "Les taux de change ne sont pas disponibles pour le moment. Réessayez dans un instant.");
