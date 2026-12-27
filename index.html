@@ -1130,6 +1130,111 @@ document.addEventListener("DOMContentLoaded", function () {
   document.getElementById("languageOption").addEventListener("click", () => alert("La langue actuellement disponible est le français."));
 });
 </script>
+<section id="confirmation">
+<style>
+#confirmation{display:none;position:fixed;inset:0;z-index:1500;max-width:none;margin:0;padding:24px 16px;overflow-y:auto;background:var(--black);text-align:center}
+#confirmation:target{display:block}
+#confirmation .panel{max-width:460px;margin:30px auto}
+.cf-check{width:84px;height:84px;margin:0 auto 14px;border-radius:50%;background:#25d366;color:#061006;font-size:44px;font-weight:bold;display:flex;align-items:center;justify-content:center}
+.cf-box{background:var(--card);border:1px solid #d4af3766;border-radius:14px;padding:16px;margin:18px 0;text-align:left}
+.cf-code{font-family:monospace;font-size:17px;word-break:break-all;color:#d4af37;margin:6px 0 10px}
+.cf-btn{display:block;width:100%;padding:14px;margin-top:10px;border-radius:10px;font-weight:bold;font-size:16px;text-align:center;text-decoration:none;cursor:pointer;border:1px solid #d4af37;box-sizing:border-box}
+.cf-primary{background:#d4af37;color:#111}
+.cf-ghost{background:transparent;color:var(--white)}
+</style>
+<div class="panel">
+  <div class="cf-check">✓</div>
+  <h2 id="cfTitle"></h2>
+  <p class="note" id="cfSub"></p>
+  <div class="cf-box">
+    <div class="note" id="cfNumLabel"></div>
+    <strong id="cfNumber"></strong>
+    <div class="note" id="cfCodeLabel" style="margin-top:12px"></div>
+    <div class="cf-code" id="cfCode"></div>
+    <button type="button" class="cf-btn cf-ghost" id="cfCopy"></button>
+  </div>
+  <p class="note" id="cfKeep"></p>
+  <a class="cf-btn cf-primary" id="cfTrack" href="track.html"></a>
+  <a class="cf-btn cf-ghost" id="cfBack" href="#home"></a>
+</div>
+</section>
+<script type="module">
+import { getApp } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-app.js";
+import { getAuth } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-auth.js";
+
+const auth = getAuth(getApp());
+
+const TX = {
+  fr: {
+    title: "Commande reçue !",
+    sub: "Merci pour votre confiance. ABS va traiter votre commande.",
+    numLabel: "Numéro de commande",
+    codeLabel: "Code de suivi",
+    copy: "📋 Copier le code",
+    copied: "✅ Code copié",
+    keep: "Gardez bien ce code : il vous permet de suivre votre commande.",
+    keepLogged: " Vous la retrouverez aussi dans Mon compte → Mes commandes.",
+    track: "🔎 Suivre ma commande",
+    back: "← Retour à la boutique"
+  },
+  en: {
+    title: "Order received!",
+    sub: "Thank you for your trust. ABS will process your order.",
+    numLabel: "Order number",
+    codeLabel: "Tracking code",
+    copy: "📋 Copy the code",
+    copied: "✅ Code copied",
+    keep: "Keep this code safe: it lets you track your order.",
+    keepLogged: " You will also find it in My account → My orders.",
+    track: "🔎 Track my order",
+    back: "← Back to the shop"
+  }
+};
+
+function isEnglish() {
+  const s = localStorage.getItem("absChatLanguage");
+  if (s === "en" || s === "fr") return s === "en";
+  return (navigator.language || "fr").toLowerCase().indexOf("en") === 0;
+}
+
+let currentCode = "";
+let currentText = TX.fr;
+
+window.absShowConfirmation = function (orderNumber, code) {
+  currentText = isEnglish() ? TX.en : TX.fr;
+  currentCode = code;
+  const t = currentText;
+  document.getElementById("cfTitle").textContent = t.title;
+  document.getElementById("cfSub").textContent = t.sub;
+  document.getElementById("cfNumLabel").textContent = t.numLabel;
+  document.getElementById("cfNumber").textContent = orderNumber;
+  document.getElementById("cfCodeLabel").textContent = t.codeLabel;
+  document.getElementById("cfCode").textContent = code;
+  document.getElementById("cfCopy").textContent = t.copy;
+  document.getElementById("cfKeep").textContent = t.keep + (auth.currentUser ? t.keepLogged : "");
+  const track = document.getElementById("cfTrack");
+  track.textContent = t.track;
+  track.href = new URL("track.html?code=" + encodeURIComponent(code), location.href).href;
+  document.getElementById("cfBack").textContent = t.back;
+  location.hash = "confirmation";
+};
+
+document.getElementById("cfCopy").addEventListener("click", async () => {
+  const button = document.getElementById("cfCopy");
+  try {
+    await navigator.clipboard.writeText(currentCode);
+  } catch (error) {
+    const box = document.createElement("textarea");
+    box.value = currentCode;
+    document.body.append(box);
+    box.select();
+    try { document.execCommand("copy"); } catch (e) {}
+    box.remove();
+  }
+  button.textContent = currentText.copied;
+  setTimeout(() => { button.textContent = currentText.copy; }, 2500);
+});
+</script>
 <section id="myorders">
 <style>
 #myorders{display:none;position:fixed;inset:0;z-index:1500;max-width:none;margin:0;padding:20px 16px;overflow-y:auto;background:var(--black)}
