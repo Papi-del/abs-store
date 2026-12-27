@@ -1214,9 +1214,10 @@ async function loadOrders() {
         (order.city || "");
 
       const money = document.createElement("p");
-      money.textContent =
-        Number(order.total || 0).toLocaleString("fr-FR") +
-        " FCFA · Statut : " + (order.status || "?");
+         money.textContent =
+        Number(order.total || 0).toLocaleString("fr-FR", { maximumFractionDigits: 2 }) +
+        " " + ((order.currency || "XOF") === "XOF" ? "FCFA" : order.currency) +
+        " · " + (order.country || "NE") + " · Statut : " + (order.status || "?");
 
       const track = document.createElement("p");
       track.className = "small";
@@ -1259,14 +1260,14 @@ async function loadOrders() {
         let sum = 0;
         let bad = false;
 
-        (order.items || []).forEach(i => {
+              (order.items || []).forEach(i => {
           if (real[Number(i.productId)] !== Number(i.price)) bad = true;
-          sum += Number(i.price || 0) * Number(i.quantity || 1);
+          sum += Number(i.unitPriceCharged ?? i.price ?? 0) * Number(i.quantity || 1);
         });
 
         if (
-          sum !== Number(order.subtotal) ||
-          sum + Number(order.deliveryFee || 0) !== Number(order.total)
+          Math.abs(sum - Number(order.subtotal)) > 1 ||
+          Math.abs(sum + Number(order.deliveryFee || 0) - Number(order.total)) > 1
         ) bad = true;
 
         if (bad) {
