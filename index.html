@@ -756,19 +756,10 @@ email: String(f.get("email") || "").trim(),
 
     await batch.commit();
 
-        alert(
-      "Votre commande ABS a bien été reçue !\n\n" +
-      "Numéro de commande : " + orderNumber +
-      "\nCode de suivi : " + orderRef.id +
-      "\n\nSuivez votre commande ici :\n" +
-      "https://papi-del.github.io/abs-store/track.html?code=" + orderRef.id +
-      "\n\nGardez bien ce code."
-    );
-
-       cart = [];
+           cart = [];
     renderCart();
     form.reset();
-    location.hash = "home";
+    window.absShowConfirmation(orderNumber, orderRef.id);
 
   } catch (error) {
     console.error("ABS order submission error:", error);
