@@ -1317,10 +1317,11 @@ async function loadOrders() {
               items: (order.items || []).map(i => ({
                 productId: i.productId ?? null,
                 name: i.name || "",
-                price: Number(i.price || 0),
+                         price: Number(i.unitPriceCharged ?? i.price ?? 0),
                 quantity: Number(i.quantity || 1)
               })),
               total: Number(order.total || 0),
+              currency: order.currency || "XOF",
               status: select.value,
               createdAt: order.createdAt || null
             }
@@ -1415,8 +1416,9 @@ async function loadSellerProducts() {
       info.textContent =
         (p.shopName || "Vendeur") + " · " +
         (p.category || "") + " · " +
-        Number(p.price || 0).toLocaleString("fr-FR") +
-        " FCFA · Stock : " + Number(p.stock || 0);
+              Number(p.price || 0).toLocaleString("fr-FR") +
+        " " + ((p.currency || "XOF") === "XOF" ? "FCFA" : p.currency) +
+        " · " + (p.country || "NE") + " · Stock : " + Number(p.stock || 0);
 
       const desc = document.createElement("p");
       desc.className = "small";
