@@ -352,6 +352,7 @@ let products = [
 {id:12,name:"Sandales Luxe",cat:"Chaussures",price:10000,icon:"◇",image:"sandales-luxe.jpg",description:"Des sandales raffinées pour une allure soignée."}
 ];
 let cart = [];
+let productsFromServer = false;
 const money = n => Number(n || 0).toLocaleString("fr-FR");
 
 // Supports GitHub image filenames, paths already beginning with images/, and full image URLs.
@@ -402,7 +403,8 @@ async function loadProductsFromFirestore() {
       renderProducts();
       return;
     }
-    products = loadedProducts.sort((a, b) => a.id - b.id);
+        products = loadedProducts.sort((a, b) => a.id - b.id);
+    productsFromServer = true;
 
     try {
       const { query, where } = await import(
@@ -561,7 +563,13 @@ function showProduct(id) {
   document.querySelector("#productModal").classList.add("open");
 }
 function closeProduct() { document.querySelector("#productModal").classList.remove("open"); }
-function add(id) { const x = cart.find(i => i.id === Number(id)); x ? x.qty++ : cart.push({id:Number(id),qty:1}); renderCart(); }
+function add(id) {
+  if (!productsFromServer) {
+    alert(absIsEnglish() ? "Prices are still loading. Please wait a moment and try again." : "Les prix sont en cours de chargement. Patientez un instant puis réessayez.");
+    return;
+  }
+  const x = cart.find(i => i.id === Number(id)); x ? x.qty++ : cart.push({id:Number(id),qty:1}); renderCart();
+}
 function change(id,d) { const x = cart.find(i => i.id === Number(id)); if (!x) return; x.qty += d; if (x.qty <= 0) cart = cart.filter(i => i.id !== Number(id)); renderCart(); }
 function cartUnit(p) {
   const from = p.currency || "XOF";
