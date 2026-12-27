@@ -1261,18 +1261,26 @@ async function loadOrders() {
         let bad = false;
 
               (order.items || []).forEach(i => {
-          if (real[Number(i.productId)] !== Number(i.price)) bad = true;
+                if (real[Number(i.productId)] !== Number(i.price)) {
+            bad = true;
+            warn._why = (warn._why || []).concat("catalogue " + real[Number(i.productId)] + " / commande " + Number(i.price) + " (produit " + i.productId + ")");
+          }
           sum += Number(i.unitPriceCharged ?? i.price ?? 0) * Number(i.quantity || 1);
         });
 
-        if (
-          Math.abs(sum - Number(order.subtotal)) > 1 ||
-          Math.abs(sum + Number(order.deliveryFee || 0) - Number(order.total)) > 1
-        ) bad = true;
+        if (Math.abs(sum - Number(order.subtotal)) > 1) {
+          bad = true;
+          warn._why = (warn._why || []).concat("somme " + sum + " / sous-total " + order.subtotal);
+        }
+        if (Math.abs(sum + Number(order.deliveryFee || 0) - Number(order.total)) > 1) {
+          bad = true;
+          warn._why = (warn._why || []).concat("somme+livraison " + (sum + Number(order.deliveryFee || 0)) + " / total " + order.total);
+        }
 
         if (bad) {
           warn.textContent =
-            "⚠️ Les prix de cette commande ne correspondent pas au catalogue. Vérifiez avant de confirmer.";
+            "⚠️ Les prix de cette commande ne correspondent pas au catalogue. Vérifiez avant de confirmer. [" +
+            (warn._why || []).join(" ; ") + "]";
           warn.hidden = false;
         }
       }).catch(() => {});
