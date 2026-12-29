@@ -998,10 +998,12 @@ window.absGetProducts = () => products;
     <h2>Mon compte</h2>
     <p class="note">Connectez-vous ou créez votre compte.</p>
   </div>
-  <input id="accountEmail" type="email" placeholder="Adresse e-mail" aria-label="Adresse e-mail" autocomplete="email">
-  <input id="accountPassword" type="password" placeholder="Mot de passe" aria-label="Mot de passe" autocomplete="current-password">
-  <button type="button" id="loginBtn">Se connecter</button>
-  <button type="button" id="createAccountBtn">Créer mon compte</button>
+   <form id="accountForm" onsubmit="document.getElementById('loginBtn').click();return false;">
+    <input id="accountEmail" type="email" name="username" placeholder="Adresse e-mail" aria-label="Adresse e-mail" autocomplete="username">
+    <input id="accountPassword" type="password" name="password" placeholder="Mot de passe" aria-label="Mot de passe" autocomplete="current-password">
+    <button type="button" id="loginBtn">Se connecter</button>
+    <button type="button" id="createAccountBtn">Créer mon compte</button>
+  </form>
   <p id="accountMessage" role="status"></p>
   <div id="accountDashboard" hidden>
     <div class="avatar">👤</div>
