@@ -457,7 +457,8 @@ async function loadProductsFromFirestore() {
         p.name && p.cat && p.image &&
         Number.isFinite(p.price) && p.stock > 0
       );
-      products = products.concat(sellerProducts);
+          products = products.concat(sellerProducts);
+      sellerProductsLoaded = true;
     } catch (error) {
       console.error("Seller products could not be loaded:", error);
     }
