@@ -596,6 +596,7 @@ function cartUnit(p) {
 }
 function renderCart() {
   const box = document.querySelector("#cartItems");
+  saveCart();
   const count = cart.reduce((a,b) => a + b.qty, 0);
   document.querySelector("#count").textContent = count;
   if (!cart.length) {
