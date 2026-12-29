@@ -353,6 +353,24 @@ let products = [
 ];
 let cart = [];
 let productsFromServer = false;
+let sellerProductsLoaded = false;
+function saveCart() {
+  try { localStorage.setItem("absCart", JSON.stringify(cart)); } catch (error) {}
+}
+function loadSavedCart() {
+  try {
+    const saved = JSON.parse(localStorage.getItem("absCart") || "[]");
+    if (Array.isArray(saved)) {
+      cart = saved
+        .filter(i => i && Number.isFinite(Number(i.id)) && Number(i.qty) > 0)
+        .map(i => ({ id: Number(i.id), qty: Math.min(99, Math.floor(Number(i.qty))) }));
+    }
+  } catch (error) { cart = []; }
+}
+function pruneCart() {
+  cart = cart.filter(i => products.some(p => p.id === i.id) || (i.id >= 1000000000 && !sellerProductsLoaded));
+  renderCart();
+}
 const money = n => Number(n || 0).toLocaleString("fr-FR");
 
 // Supports GitHub image filenames, paths already beginning with images/, and full image URLs.
@@ -770,6 +788,7 @@ email: String(f.get("email") || "").trim(),
 });
 
 
+loadSavedCart();
 renderProducts();
 renderCart();
 loadProductsFromFirestore();
