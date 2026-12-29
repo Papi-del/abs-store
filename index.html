@@ -463,6 +463,7 @@ async function loadProductsFromFirestore() {
     }
 
     renderProducts();
+       pruneCart();
     console.log("Products loaded from Firestore:", products.length);
   } catch (error) {
     console.error("Firestore loading error:", error);
