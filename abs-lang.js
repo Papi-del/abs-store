@@ -125,7 +125,11 @@
     "Suivant →": "Next →",
        "← Retour": "← Back",
     "Mes commandes": "My orders",
-    "📦 Mes commandes": "📦 My orders"
+       "📦 Mes commandes": "📦 My orders",
+    "Comment voulez-vous continuer ?": "How would you like to continue?",
+    "Se connecter ou créer un compte": "Log in or create an account",
+    "Continuer en tant qu'invité →": "Continue as guest →",
+    "Avec un compte, vous retrouvez vos commandes dans Mes commandes. En invité, gardez bien votre code de suivi.": "With an account, you find your orders in My orders. As a guest, keep your tracking code safe."
   };
 
   function norm(s) {
