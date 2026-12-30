@@ -1145,6 +1145,56 @@ document.addEventListener("DOMContentLoaded", function () {
   document.getElementById("languageOption").addEventListener("click", () => alert("La langue actuellement disponible est le français."));
 });
 </script>
+<section id="checkoutchoice">
+<style>
+#checkoutchoice{display:none;position:fixed;inset:0;z-index:1500;max-width:none;margin:0;padding:20px 16px;overflow-y:auto;background:var(--black)}
+#checkoutchoice:target{display:block}
+#checkoutchoice .back{display:inline-block;color:#d4af37;text-decoration:none;font-weight:bold;padding:8px 4px}
+#checkoutchoice .panel{max-width:440px;margin:30px auto;text-align:center}
+.ch-btn{display:block;width:100%;padding:15px;margin-top:12px;border-radius:10px;font-weight:bold;font-size:16px;text-align:center;text-decoration:none;cursor:pointer;border:1px solid #d4af37;box-sizing:border-box}
+.ch-primary{background:#d4af37;color:#111}
+.ch-ghost{background:transparent;color:var(--white)}
+</style>
+<a class="back" href="#cart">← Retour au panier</a>
+<div class="panel">
+  <div class="logo">ABS</div>
+  <h2>Comment voulez-vous continuer ?</h2>
+  <a class="ch-btn ch-primary" href="#account">Se connecter ou créer un compte</a>
+  <button type="button" class="ch-btn ch-ghost" id="guestBtn">Continuer en tant qu'invité →</button>
+  <p class="note" style="margin-top:18px">Avec un compte, vous retrouvez vos commandes dans Mes commandes. En invité, gardez bien votre code de suivi.</p>
+</div>
+</section>
+<script type="module">
+import { getApp } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-auth.js";
+
+const auth = getAuth(getApp());
+let ready = false;
+let user = null;
+
+function guard() {
+  if (!ready) return;
+  if (location.hash === "#checkout" && !user && sessionStorage.getItem("absGuest") !== "1") {
+    location.hash = "checkoutchoice";
+  }
+}
+
+onAuthStateChanged(auth, u => {
+  user = u;
+  ready = true;
+  guard();
+});
+
+window.addEventListener("hashchange", () => {
+  if (location.hash === "#confirmation") sessionStorage.removeItem("absGuest");
+  guard();
+});
+
+document.getElementById("guestBtn").addEventListener("click", () => {
+  sessionStorage.setItem("absGuest", "1");
+  location.hash = "checkout";
+});
+</script>
 <section id="confirmation">
 <style>
 #confirmation{display:none;position:fixed;inset:0;z-index:1500;max-width:none;margin:0;padding:24px 16px;overflow-y:auto;background:var(--black);text-align:center}
