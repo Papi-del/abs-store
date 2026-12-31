@@ -1145,6 +1145,308 @@ document.addEventListener("DOMContentLoaded", function () {
   document.getElementById("languageOption").addEventListener("click", () => alert("La langue actuellement disponible est le français."));
 });
 </script>
+<section id="login">
+<style>
+#login,#signup{display:none;position:fixed;inset:0;z-index:1500;max-width:none;margin:0;padding:20px 16px;overflow-y:auto;background:radial-gradient(circle at top,#2a2210 0,var(--black) 55%)}
+#login:target,#signup:target{display:block}
+body.light-mode #login,body.light-mode #signup{background:var(--black)}
+.au-back{display:inline-block;color:#d4af37;text-decoration:none;font-weight:bold;padding:8px 4px}
+.au-wrap{max-width:420px;margin:14px auto 40px;text-align:center}
+.au-title{font-size:30px;margin:14px 0 6px;color:var(--white)}
+.au-sub{color:var(--muted);margin:0 0 20px}
+.au-card{background:var(--card);border:1px solid #d4af3744;border-radius:18px;padding:20px 16px;text-align:left}
+.au-field{position:relative;margin-bottom:12px}
+.au-field .ic{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:18px;pointer-events:none}
+.au-field input{display:block;width:100%;padding:15px 14px 15px 46px;font-size:16px;margin:0}
+.au-field input.has-toggle{padding-right:84px}
+.au-toggle{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:transparent;border:0;color:#d4af37;font-weight:bold;font-size:14px;padding:8px;cursor:pointer}
+.au-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:4px 0 16px;flex-wrap:wrap}
+.au-check{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--white)}
+.au-check input{width:20px;height:20px;padding:0;margin:0;accent-color:#d4af37}
+.au-link{color:#d4af37;font-weight:bold;text-decoration:none;background:none;border:0;padding:0;font-size:14px;cursor:pointer}
+.au-submit{display:block;width:100%;padding:15px;border:0;border-radius:12px;background:#d4af37;color:#111;font-weight:900;font-size:16px;cursor:pointer}
+.au-submit:disabled{opacity:.6;cursor:wait}
+.au-msg{min-height:22px;margin:12px 0 0;text-align:center;font-size:14px}
+.au-msg.err{color:#ff8080}
+.au-msg.ok{color:#6ee7a0}
+.au-foot{text-align:center;margin-top:18px;color:var(--muted)}
+</style>
+<a class="au-back" href="#home" id="lgBack"></a>
+<div class="au-wrap">
+  <div class="logo">ABS</div>
+  <h2 class="au-title" id="lgTitle"></h2>
+  <p class="au-sub" id="lgSub"></p>
+  <form class="au-card" id="authLoginForm" novalidate>
+    <div class="au-field"><span class="ic">✉️</span><input id="lgEmail" type="email" name="username" autocomplete="username" inputmode="email"></div>
+    <div class="au-field"><span class="ic">🔒</span><input id="lgPass" class="has-toggle" type="password" name="password" autocomplete="current-password"><button type="button" class="au-toggle" id="lgToggle"></button></div>
+    <div class="au-row">
+      <label class="au-check"><input type="checkbox" id="lgRemember" checked><span id="lgRememberText"></span></label>
+      <button type="button" class="au-link" id="lgForgot"></button>
+    </div>
+    <button type="submit" class="au-submit" id="lgSubmit"></button>
+    <p class="au-msg" id="lgMsg" role="status"></p>
+  </form>
+  <p class="au-foot"><span id="lgNew"></span> <a class="au-link" href="#signup" id="lgCreate"></a></p>
+</div>
+</section>
+<section id="signup">
+<a class="au-back" href="#home" id="suBack"></a>
+<div class="au-wrap">
+  <div class="logo">ABS</div>
+  <h2 class="au-title" id="suTitle"></h2>
+  <p class="au-sub" id="suSub"></p>
+  <form class="au-card" id="authSignupForm" novalidate>
+    <div class="au-field"><span class="ic">👤</span><input id="suName" type="text" name="name" autocomplete="name"></div>
+    <div class="au-field"><span class="ic">✉️</span><input id="suEmail" type="email" name="email" autocomplete="email" inputmode="email"></div>
+    <div class="au-field"><span class="ic">🔒</span><input id="suPass" class="has-toggle" type="password" name="new-password" autocomplete="new-password"><button type="button" class="au-toggle" id="suToggle"></button></div>
+    <div class="au-field"><span class="ic">🔒</span><input id="suConfirm" type="password" name="confirm-password" autocomplete="new-password"></div>
+    <button type="submit" class="au-submit" id="suSubmit"></button>
+    <p class="au-msg" id="suMsg" role="status"></p>
+  </form>
+  <p class="au-foot"><span id="suHave"></span> <a class="au-link" href="#login" id="suLogin"></a></p>
+</div>
+</section>
+<script type="module">
+import { getApp } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-app.js";
+import {
+  getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword,
+  sendPasswordResetEmail, updateProfile, setPersistence,
+  browserLocalPersistence, browserSessionPersistence, onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/13.0.0/firebase-auth.js";
+
+const auth = getAuth(getApp());
+const $ = id => document.getElementById(id);
+
+const TX = {
+  fr: {
+    back: "← Retour à la boutique",
+    loginTitle: "Bon retour.", loginSub: "Connectez-vous pour suivre vos commandes.",
+    email: "Adresse e-mail", pass: "Mot de passe", show: "Afficher", hide: "Masquer",
+    remember: "Rester connecté", forgot: "Mot de passe oublié ?", loginBtn: "Se connecter",
+    newHere: "Nouveau sur ABS ?", create: "Créer un compte",
+    signupTitle: "Créer votre compte", signupSub: "Rejoignez ABS en quelques secondes.",
+    name: "Nom complet", confirm: "Confirmer le mot de passe", signupBtn: "Créer mon compte",
+    have: "Déjà un compte ?", loginLink: "Se connecter", wait: "Veuillez patienter...",
+    eEmail: "Veuillez entrer une adresse e-mail valide.",
+    ePassMissing: "Veuillez entrer votre mot de passe.",
+    eWeak: "Votre mot de passe doit contenir au moins 6 caractères.",
+    eMismatch: "Les deux mots de passe ne correspondent pas.",
+    eName: "Veuillez entrer votre nom complet.",
+    eInUse: "Cet e-mail a déjà un compte. Essayez de vous connecter.",
+    eCred: "E-mail ou mot de passe incorrect.",
+    eMany: "Trop de tentatives. Patientez un moment puis réessayez.",
+    eNet: "Pas de connexion. Vérifiez votre internet et réessayez.",
+    eDisabled: "Ce compte a été désactivé.",
+    eGeneric: "Une erreur est survenue. Veuillez réessayer.",
+    eResetEmail: "Entrez d'abord votre e-mail ci-dessus, puis touchez « Mot de passe oublié ? ».",
+    resetSent: "Si un compte existe pour cet e-mail, un lien de réinitialisation a été envoyé. Vérifiez votre boîte de réception et vos spams."
+  },
+  en: {
+    back: "← Back to the shop",
+    loginTitle: "Welcome back.", loginSub: "Log in to follow your orders.",
+    email: "Email address", pass: "Password", show: "Show", hide: "Hide",
+    remember: "Keep me signed in", forgot: "Forgot password?", loginBtn: "Log in",
+    newHere: "New to ABS?", create: "Create an account",
+    signupTitle: "Create your account", signupSub: "Join ABS in a few seconds.",
+    name: "Full name", confirm: "Confirm password", signupBtn: "Create my account",
+    have: "Already have an account?", loginLink: "Log in", wait: "Please wait...",
+    eEmail: "Please enter a valid email address.",
+    ePassMissing: "Please enter your password.",
+    eWeak: "Your password must have at least 6 characters.",
+    eMismatch: "The two passwords do not match.",
+    eName: "Please enter your full name.",
+    eInUse: "This email already has an account. Try logging in.",
+    eCred: "Incorrect email or password.",
+    eMany: "Too many attempts. Please wait a moment and try again.",
+    eNet: "No connection. Check your internet and try again.",
+    eDisabled: "This account has been disabled.",
+    eGeneric: "Something went wrong. Please try again.",
+    eResetEmail: "Enter your email above first, then tap Forgot password.",
+    resetSent: "If an account exists for this email, a reset link has been sent. Check your inbox and spam folder."
+  }
+};
+
+function isEn() {
+  const s = localStorage.getItem("absChatLanguage");
+  if (s === "en" || s === "fr") return s === "en";
+  return (navigator.language || "fr").toLowerCase().indexOf("en") === 0;
+}
+function T() { return isEn() ? TX.en : TX.fr; }
+
+function say(el, text, kind) {
+  el.textContent = text;
+  el.className = "au-msg" + (kind ? " " + kind : "");
+}
+
+function friendly(error) {
+  const t = T();
+  const map = {
+    "auth/invalid-email": t.eEmail, "auth/missing-email": t.eEmail,
+    "auth/missing-password": t.ePassMissing, "auth/weak-password": t.eWeak,
+    "auth/email-already-in-use": t.eInUse, "auth/invalid-credential": t.eCred,
+    "auth/user-not-found": t.eCred, "auth/wrong-password": t.eCred,
+    "auth/too-many-requests": t.eMany, "auth/network-request-failed": t.eNet,
+    "auth/user-disabled": t.eDisabled
+  };
+  return map[error && error.code] || t.eGeneric;
+}
+
+function renderLogin() {
+  const t = T();
+  $("lgBack").textContent = t.back;
+  $("lgTitle").textContent = t.loginTitle;
+  $("lgSub").textContent = t.loginSub;
+  $("lgEmail").placeholder = t.email;
+  $("lgEmail").setAttribute("aria-label", t.email);
+  $("lgPass").placeholder = t.pass;
+  $("lgPass").setAttribute("aria-label", t.pass);
+  $("lgToggle").textContent = $("lgPass").type === "password" ? t.show : t.hide;
+  $("lgRememberText").textContent = t.remember;
+  $("lgForgot").textContent = t.forgot;
+  $("lgSubmit").textContent = t.loginBtn;
+  $("lgNew").textContent = t.newHere;
+  $("lgCreate").textContent = t.create;
+  say($("lgMsg"), "");
+}
+
+function renderSignup() {
+  const t = T();
+  $("suBack").textContent = t.back;
+  $("suTitle").textContent = t.signupTitle;
+  $("suSub").textContent = t.signupSub;
+  $("suName").placeholder = t.name;
+  $("suName").setAttribute("aria-label", t.name);
+  $("suEmail").placeholder = t.email;
+  $("suEmail").setAttribute("aria-label", t.email);
+  $("suPass").placeholder = t.pass;
+  $("suPass").setAttribute("aria-label", t.pass);
+  $("suConfirm").placeholder = t.confirm;
+  $("suConfirm").setAttribute("aria-label", t.confirm);
+  $("suToggle").textContent = $("suPass").type === "password" ? t.show : t.hide;
+  $("suSubmit").textContent = t.signupBtn;
+  $("suHave").textContent = t.have;
+  $("suLogin").textContent = t.loginLink;
+  say($("suMsg"), "");
+}
+
+function goAfter() {
+  const target = sessionStorage.getItem("absAfterLogin");
+  sessionStorage.removeItem("absAfterLogin");
+  setTimeout(() => { location.hash = target || "home"; }, 250);
+}
+
+$("lgToggle").addEventListener("click", () => {
+  const p = $("lgPass");
+  p.type = p.type === "password" ? "text" : "password";
+  $("lgToggle").textContent = p.type === "password" ? T().show : T().hide;
+});
+
+$("suToggle").addEventListener("click", () => {
+  const show = $("suPass").type === "password";
+  $("suPass").type = show ? "text" : "password";
+  $("suConfirm").type = show ? "text" : "password";
+  $("suToggle").textContent = show ? T().hide : T().show;
+});
+
+$("authLoginForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  const t = T();
+  const msg = $("lgMsg");
+  const email = $("lgEmail").value.trim();
+  const pass = $("lgPass").value;
+  if (!email || email.indexOf("@") === -1) { say(msg, t.eEmail, "err"); $("lgEmail").focus(); return; }
+  if (!pass) { say(msg, t.ePassMissing, "err"); $("lgPass").focus(); return; }
+  const btn = $("lgSubmit");
+  btn.disabled = true;
+  say(msg, t.wait);
+  try {
+    await setPersistence(auth, $("lgRemember").checked ? browserLocalPersistence : browserSessionPersistence);
+    await signInWithEmailAndPassword(auth, email, pass);
+    $("lgPass").value = "";
+    say(msg, "");
+    goAfter();
+  } catch (error) {
+    say(msg, friendly(error), "err");
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+$("lgForgot").addEventListener("click", async () => {
+  const t = T();
+  const msg = $("lgMsg");
+  const email = $("lgEmail").value.trim();
+  if (!email || email.indexOf("@") === -1) { say(msg, t.eResetEmail, "err"); $("lgEmail").focus(); return; }
+  try {
+    await sendPasswordResetEmail(auth, email);
+    say(msg, t.resetSent, "ok");
+  } catch (error) {
+    const code = error && error.code;
+    if (code === "auth/invalid-email" || code === "auth/network-request-failed" || code === "auth/too-many-requests") say(msg, friendly(error), "err");
+    else say(msg, t.resetSent, "ok");
+  }
+});
+
+$("authSignupForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  const t = T();
+  const msg = $("suMsg");
+  const name = $("suName").value.trim();
+  const email = $("suEmail").value.trim();
+  const pass = $("suPass").value;
+  const confirm = $("suConfirm").value;
+  if (name.length < 2) { say(msg, t.eName, "err"); $("suName").focus(); return; }
+  if (!email || email.indexOf("@") === -1) { say(msg, t.eEmail, "err"); $("suEmail").focus(); return; }
+  if (pass.length < 6) { say(msg, t.eWeak, "err"); $("suPass").focus(); return; }
+  if (pass !== confirm) { say(msg, t.eMismatch, "err"); $("suConfirm").focus(); return; }
+  const btn = $("suSubmit");
+  btn.disabled = true;
+  say(msg, t.wait);
+  try {
+    await setPersistence(auth, browserLocalPersistence);
+    const cred = await createUserWithEmailAndPassword(auth, email, pass);
+    try { await updateProfile(cred.user, { displayName: name }); } catch (error) { console.error(error); }
+    $("suPass").value = "";
+    $("suConfirm").value = "";
+    say(msg, "");
+    goAfter();
+  } catch (error) {
+    say(msg, friendly(error), "err");
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+async function route(oldHash) {
+  const h = location.hash;
+  if (h !== "#account" && h !== "#login" && h !== "#signup") sessionStorage.removeItem("absAfterLogin");
+  if (h === "#account") {
+    await auth.authStateReady();
+    if (!auth.currentUser) {
+      if (oldHash === "#checkoutchoice") sessionStorage.setItem("absAfterLogin", "checkout");
+      location.replace(location.pathname + location.search + "#login");
+    }
+    return;
+  }
+  if (h === "#login" || h === "#signup") {
+    await auth.authStateReady();
+    if (auth.currentUser) { location.replace(location.pathname + location.search + "#account"); return; }
+    if (h === "#login") renderLogin(); else renderSignup();
+  }
+}
+
+window.addEventListener("hashchange", event => {
+  let old = "";
+  try { old = new URL(event.oldURL).hash; } catch (error) {}
+  route(old);
+});
+
+onAuthStateChanged(auth, user => {
+  if (!user && location.hash === "#account") location.replace(location.pathname + location.search + "#login");
+});
+
+route("");
+</script>
 <section id="checkoutchoice">
 <style>
 #checkoutchoice{display:none;position:fixed;inset:0;z-index:1500;max-width:none;margin:0;padding:20px 16px;overflow-y:auto;background:var(--black)}
